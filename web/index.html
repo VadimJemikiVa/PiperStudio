@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Piper Studio</title>
+<link rel="icon" href="icon.png">
+<style>
+:root{
+  --bg:#0e1116; --bg2:#141922; --card:#1a202b; --card2:#212837; --line:#2a3242;
+  --text:#e7ebf2; --muted:#8a94a8; --dim:#5d667a;
+  --acc:#f2a33a; --acc2:#ffcf7a; --accbg:rgba(242,163,58,.12);
+  --ok:#4fd18b; --okbg:rgba(79,209,139,.12); --err:#ff6b6b; --errbg:rgba(255,107,107,.12);
+  --blue:#6aa8ff; --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:14px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#2b3343;border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- header */
+header{height:58px;display:flex;align-items:center;gap:18px;padding:0 20px;
+  background:linear-gradient(180deg,#141a24,#10141b);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.2px}
+.logo .wave{display:flex;gap:3px;align-items:center;height:22px}
+.logo .wave i{display:block;width:4px;border-radius:3px;background:linear-gradient(var(--acc2),var(--acc))}
+.logo small{font-weight:400;color:var(--muted);font-size:12px;margin-left:2px}
+nav{display:flex;gap:4px;margin-left:16px;background:#0c0f14;padding:4px;border-radius:10px;border:1px solid var(--line)}
+nav button{background:none;border:0;padding:7px 16px;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:600}
+nav button.on{background:var(--card2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+nav button .cnt{font-size:11px;background:var(--accbg);color:var(--acc);padding:1px 7px;border-radius:9px;margin-left:6px}
+.status{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)} .dot.bad{background:var(--err)}
+
+main{height:calc(100% - 58px)}
+.page{display:none;height:100%}
+.page.on{display:flex}
+
+/* ---------- common */
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card2);
+  padding:7px 13px;border-radius:9px;cursor:pointer;font-weight:600;white-space:nowrap;transition:.12s}
+.btn:hover{border-color:#3a4458;background:#283043}
+.btn.pri{background:linear-gradient(180deg,#f6b04f,#e8942a);color:#1b1206;border-color:#e8942a}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent}
+.btn.danger:hover{border-color:var(--err);color:var(--err)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:7px}
+.ibtn{width:30px;height:30px;display:inline-grid;place-items:center;border-radius:8px;border:1px solid transparent;
+  background:transparent;cursor:pointer;color:var(--muted);font-size:14px}
+.ibtn:hover{background:var(--card2);border-color:var(--line);color:var(--text)}
+.ibtn.play{color:var(--acc)}
+input[type=text],input[type=search],select,textarea{background:#0f131a;border:1px solid var(--line);border-radius:9px;padding:8px 10px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#4a5670;box-shadow:0 0 0 3px rgba(106,168,255,.12)}
+select{cursor:pointer}
+label.chk{display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none;color:#cfd5e1}
+label.chk input{accent-color:var(--acc);width:16px;height:16px}
+.muted{color:var(--muted)} .tiny{font-size:12px}
+.hint{font-size:12px;color:var(--dim)}
+
+/* ---------- synth page */
+.work{flex:1;display:flex;flex-direction:column;min-width:0}
+.toolbar{display:flex;gap:8px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.toolbar .sp{flex:1}
+.list{flex:1;overflow:auto;padding:16px 20px 40px}
+.empty{margin:60px auto;max-width:520px;text-align:center;color:var(--muted)}
+.empty .big{font-size:44px;opacity:.5}
+.empty h3{color:var(--text);margin:8px 0}
+
+.phrase{display:grid;grid-template-columns:44px 1fr auto;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:12px 12px 12px 10px;margin-bottom:10px;position:relative;transition:border-color .15s}
+.phrase:hover{border-color:#353f53}
+.phrase.work{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+.phrase.done{border-left:3px solid var(--ok)}
+.phrase.error{border-left:3px solid var(--err)}
+.num{font-weight:700;color:var(--dim);text-align:center;padding-top:7px;font-variant-numeric:tabular-nums}
+.phrase textarea{width:100%;resize:vertical;min-height:40px;background:transparent;border:1px solid transparent;padding:6px 8px;font-size:15px;line-height:1.45}
+.phrase textarea:hover{border-color:var(--line)}
+.phrase textarea:focus{background:#0f131a}
+.meta{display:flex;align-items:center;gap:8px;margin-top:6px;padding-left:8px;flex-wrap:wrap}
+.meta input{padding:4px 8px;font-size:12px;width:230px;border-radius:7px;font-family:Consolas,monospace}
+.meta .chars{font-size:11px;color:var(--dim)}
+.pill{font-size:11px;padding:2px 8px;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill .spin{width:10px;height:10px}
+.side-btns .ibtn{height:26px}
+.pill.done{background:var(--okbg);color:var(--ok)}
+.pill.error{background:var(--errbg);color:var(--err)}
+.pill.work{background:var(--accbg);color:var(--acc)}
+.side-btns{display:flex;flex-direction:column;gap:2px;align-items:center}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+aside{width:330px;flex:none;border-left:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column}
+aside .scroll{flex:1;overflow:auto;padding:18px}
+.sec{margin-bottom:20px}
+.sec h4{margin:0 0 10px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.field{margin-bottom:12px}
+.field>.lbl{display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px;color:#cfd5e1}
+.field>.lbl b{color:var(--acc2);font-weight:600;font-variant-numeric:tabular-nums}
+.field select,.field input[type=text]{width:100%}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.path{display:flex;gap:6px}
+.path input{flex:1;min-width:0;font-size:12px;font-family:Consolas,monospace}
+.go{padding:16px 18px;border-top:1px solid var(--line);background:#11151c}
+.go .btn.pri{width:100%;justify-content:center;padding:12px;font-size:15px}
+.bar{height:6px;background:#0b0e13;border-radius:4px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
+.go .stat{font-size:12px;color:var(--muted);margin-top:7px;min-height:18px;display:flex;justify-content:space-between}
+
+/* ---------- import panel */
+.overlay{position:fixed;inset:0;background:rgba(5,7,10,.65);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50}
+.overlay.on{display:flex}
+.modal{width:min(1080px,95vw);max-height:88vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.modal header{height:auto;padding:16px 20px;background:none;justify-content:space-between}
+.modal h3{margin:0;font-size:16px}
+.modal .body{padding:16px 20px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.modal textarea{width:100%;min-height:260px;resize:vertical;font-size:14px}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.modes button{border:1px solid var(--line);background:#0f131a;padding:6px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:600}
+.modes button.on{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.modal .foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.preview-count{margin-right:auto;color:var(--muted);font-size:13px}
+.preview-count b{color:var(--acc2)}
+
+/* ---------- voices page */
+.vwrap{flex:1;display:flex;flex-direction:column;min-width:0}
+.vfilters{display:flex;gap:8px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2);flex-wrap:wrap}
+.vfilters input[type=search]{width:240px}
+.vgrid{flex:1;overflow:auto;padding:18px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-content:start}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.vcard.inst{border-color:rgba(79,209,139,.35)}
+.vtop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.vname{font-weight:700;font-size:16px;text-transform:capitalize}
+.vlang{font-size:12px;color:var(--muted)}
+.code{font-family:Consolas,monospace;font-size:11px;background:#0f131a;border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--blue)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 8px;border-radius:9px;background:#0f131a;border:1px solid var(--line);color:var(--muted)}
+.tag.q-high{color:#c792ff;border-color:rgba(199,146,255,.35)}
+.tag.q-medium{color:var(--blue);border-color:rgba(106,168,255,.35)}
+.tag.q-low,.tag.q-x_low{color:var(--muted)}
+.vact{display:flex;gap:6px;align-items:center;margin-top:auto}
+.vact .grow{flex:1}
+.dlbar{flex:1;height:30px;border-radius:8px;background:#0f131a;border:1px solid var(--line);position:relative;overflow:hidden}
+.dlbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,rgba(242,163,58,.35),rgba(255,207,122,.35))}
+.dlbar span{position:relative;display:block;text-align:center;line-height:28px;font-size:12px;font-weight:600}
+.okmark{color:var(--ok);font-weight:700;font-size:13px;white-space:nowrap}
+.vinfo{padding:10px 20px;font-size:12px;color:var(--dim);border-top:1px solid var(--line);background:var(--bg2);display:flex;gap:12px;align-items:center}
+.vinfo .path{flex:1;max-width:620px}
+
+/* ---------- toasts */
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:99}
+.toast{background:#232b3a;border:1px solid var(--line);border-left:3px solid var(--blue);padding:10px 14px;border-radius:10px;max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:tin .2s ease}
+.toast.ok{border-left-color:var(--ok)} .toast.err{border-left-color:var(--err)}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+/* ---------- context menu */
+#ctx{position:fixed;z-index:200;min-width:210px;background:#1f2633;border:1px solid #344056;border-radius:10px;padding:5px;
+  box-shadow:0 14px 40px rgba(0,0,0,.55);display:none;user-select:none}
+#ctx.on{display:block}
+#ctx button{display:flex;width:100%;align-items:center;gap:10px;background:none;border:0;padding:7px 10px;border-radius:6px;cursor:pointer;text-align:left}
+#ctx button:hover:not(:disabled){background:#2c3547}
+#ctx button:disabled{opacity:.35;cursor:default}
+#ctx button .ic{width:18px;text-align:center;color:var(--acc)}
+#ctx button .kb{margin-left:auto;color:var(--dim);font-size:11px}
+#ctx hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+
+/* ---------- import extras */
+.imptools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.imptools .sp{flex:1}
+.impsplit{display:grid;grid-template-columns:1.3fr .65fr 1fr;gap:12px}
+.impsplit textarea{min-height:300px;width:100%}
+.impsplit .colh{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#impNames{font-family:Consolas,monospace;font-size:13px;white-space:pre;overflow-x:auto}
+.preview .pi .fn.auto{color:var(--dim)}
+.mismatch{color:var(--err)}
+.preview{background:#0f131a;border:1px solid var(--line);border-radius:9px;padding:6px;overflow:auto;max-height:300px;min-height:300px}
+.preview .pi{display:flex;gap:8px;padding:5px 6px;border-bottom:1px dashed #232a38;font-size:13px}
+.preview .pi b{color:var(--dim);min-width:22px;font-variant-numeric:tabular-nums}
+.preview .pi .fn{font-family:Consolas,monospace;font-size:11px;color:var(--blue);margin-right:4px}
+.preview .ph{color:var(--dim);font-size:12px;padding:6px}
+
+/* ---------- licence / about */
+.lic-sum{border-radius:10px;padding:12px 14px;background:var(--accbg);border:1px solid rgba(242,163,58,.35);font-size:13px}
+.lic-sum b{color:var(--acc2)}
+.lic-sum ul{margin:6px 0 0 18px;padding:0}
+.lic-card{white-space:pre-wrap;font-family:Consolas,monospace;font-size:12px;background:#0f131a;border:1px solid var(--line);border-radius:9px;padding:12px;max-height:260px;overflow:auto;color:#c4cbd8;margin:0}
+.note{font-size:12.5px;color:#b9c1cf;line-height:1.55}
+.note b{color:var(--text)}
+a.lnk{color:var(--blue);cursor:pointer;text-decoration:none}
+a.lnk:hover{text-decoration:underline}
+.about-head{display:flex;align-items:center;gap:14px}
+.about-head .wave i{width:5px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+.comp{width:100%;border-collapse:collapse;font-size:12.5px}
+.comp td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.comp td:last-child{color:var(--acc2);white-space:nowrap}
+.warnbox{margin:16px 20px 0;padding:12px 14px;border-radius:10px;background:var(--errbg);border:1px solid rgba(255,107,107,.3);font-size:13px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <img src="icon.png" alt="" style="width:30px;height:30px">
+    Piper Studio <small id="ver"></small>
+  </div>
+  <nav>
+    <button class="on" data-page="synth">Озвучка <span class="cnt" id="cntPhr">0</span></button>
+    <button data-page="voices">Голоса <span class="cnt" id="cntVoices">0</span></button>
+  </nav>
+  <div class="status"><span class="dot" id="pdot"></span><span id="pstat">Запуск…</span>
+    <button class="btn sm ghost" id="bAbout" style="margin-left:10px">ⓘ О программе</button></div>
+</header>
+
+<main>
+<!-- ================= ОЗВУЧКА ================= -->
+<section class="page on" id="page-synth">
+  <div class="work">
+    <div class="warnbox" id="warnPiper"></div>
+    <div class="toolbar">
+      <button class="btn pri" id="bImport">⇣ Вставить текст</button>
+      <button class="btn" id="bAdd">＋ Фраза</button>
+      <button class="btn" id="bNames" title="Задать имена файлов по порядку из списка (по одному на строку)">🏷 Имена из файла…</button>
+      <span class="sp"></span>
+      <span class="hint">Ctrl+Enter в фразе — прослушать</span>
+      <button class="btn ghost danger" id="bClear">Очистить всё</button>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <aside>
+    <div class="scroll">
+      <div class="sec">
+        <h4>Голос</h4>
+        <div class="field"><select id="sVoice"></select></div>
+        <div class="field" id="fSpk" style="display:none">
+          <div class="lbl">Диктор</div><select id="sSpk"></select>
+        </div>
+        <div class="hint" id="noVoiceHint" style="display:none">Голосов пока нет — скачайте на вкладке «Голоса».</div>
+      </div>
+      <div class="sec">
+        <h4>Параметры <a href="#" id="resetP" class="tiny" style="float:right;color:var(--muted);text-transform:none;letter-spacing:0">сброс</a></h4>
+        <div class="field"><div class="lbl">Скорость <b id="vSpeed"></b></div>
+          <input type="range" id="rSpeed" min="0.5" max="2" step="0.05"></div>
+        <div class="field"><div class="lbl">Выразительность <b id="vNoise"></b></div>
+          <input type="range" id="rNoise" min="0" max="1.2" step="0.01"></div>
+        <div class="field"><div class="lbl">Неровность ритма <b id="vNoiseW"></b></div>
+          <input type="range" id="rNoiseW" min="0" max="1.5" step="0.01"></div>
+        <div class="field" id="fVol"><div class="lbl">Громкость <b id="vVol"></b></div>
+          <input type="range" id="rVol" min="0.2" max="2" step="0.05"></div>
+      </div>
+      <div class="sec">
+        <h4>Эффекты голоса <a href="#" id="resetFx" class="tiny" style="float:right;color:var(--muted);text-transform:none;letter-spacing:0">выключить</a></h4>
+        <div class="field"><div class="lbl">Пресет персонажа</div>
+          <select id="fxPreset">
+            <option value="">— свои настройки —</option>
+            <option value="none">Без эффектов</option>
+            <option value="scientist">Учёный в лаборатории</option>
+            <option value="giant">Великан</option>
+            <option value="toon">Мультяшный</option>
+            <option value="chipmunk">Бурундук</option>
+            <option value="robot">Робот</option>
+            <option value="ghost">Призрак</option>
+            <option value="radio">Рация</option>
+            <option value="phone">По телефону</option>
+            <option value="megaphone">Мегафон</option>
+            <option value="oldradio">Старое радио</option>
+            <option value="hall">Большой зал</option>
+            <option value="cave">Пещера</option>
+          </select></div>
+        <div class="field"><div class="lbl">Высота тона <b id="vPitch"></b></div>
+          <input type="range" id="rPitch" min="-12" max="12" step="0.5"></div>
+        <div class="field"><div class="lbl">Эффект</div>
+          <select id="fxEffect">
+            <option value="none">Нет</option><option value="radio">Рация</option><option value="phone">Телефон</option>
+            <option value="robot">Робот</option><option value="megaphone">Мегафон</option><option value="oldradio">Старое радио</option>
+          </select></div>
+        <div class="field" id="fAmt"><div class="lbl">Сила эффекта <b id="vAmt"></b></div>
+          <input type="range" id="rAmt" min="0" max="100" step="5"></div>
+        <div class="field"><div class="lbl">Реверберация <b id="vRev"></b></div>
+          <input type="range" id="rRev" min="0" max="100" step="5"></div>
+        <div class="field" id="fRoom"><div class="lbl">Размер помещения <b id="vRoom"></b></div>
+          <input type="range" id="rRoom" min="0" max="100" step="5"></div>
+        <div class="field"><div class="lbl">Эхо <b id="vEcho"></b></div>
+          <input type="range" id="rEcho" min="0" max="100" step="5"></div>
+        <div class="field" id="fEchoMs"><div class="lbl">Задержка эха <b id="vEchoMs"></b></div>
+          <input type="range" id="rEchoMs" min="60" max="800" step="10"></div>
+        <div class="hint">Кнопка ▶ у фразы сразу проигрывает с эффектами.</div>
+      </div>
+      <div class="sec">
+        <h4>Файлы</h4>
+        <div class="field"><div class="lbl">Папка для WAV</div>
+          <div class="path"><input type="text" id="outDir" readonly>
+            <button class="btn sm" id="bOut">…</button><button class="btn sm" id="bOpenOut" title="Открыть">↗</button></div></div>
+        <div class="field"><label class="chk"><input type="checkbox" id="cNum"> Нумеровать автоматические имена (01_, 02_…)</label></div>
+        <div class="field"><label class="chk"><input type="checkbox" id="cLatin"> Имена файлов латиницей</label></div>
+        <div class="field"><label class="chk"><input type="checkbox" id="cMerge"> Ещё и общий файл со всеми фразами</label></div>
+        <div class="field" id="fPause"><div class="lbl">Пауза между фразами <b id="vPause"></b></div>
+          <input type="range" id="rPause" min="0" max="2000" step="50"></div>
+      </div>
+    </div>
+    <div class="go">
+      <button class="btn pri" id="bGo">▶ Озвучить все</button>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="stat"><span id="gstat">Готово к работе</span><a href="#" id="bStop" style="display:none;color:var(--err)">стоп</a></div>
+    </div>
+  </aside>
+</section>
+
+<!-- ================= ГОЛОСА ================= -->
+<section class="page" id="page-voices">
+  <div class="vwrap">
+    <div class="vfilters">
+      <input type="search" id="vSearch" placeholder="Поиск: имя, язык…">
+      <select id="vLang"></select>
+      <select id="vQual">
+        <option value="">Любое качество</option><option value="x_low">x_low</option>
+        <option value="low">low</option><option value="medium">medium</option><option value="high">high</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="vOnlyInst"> Только установленные</label>
+      <span style="flex:1"></span>
+      <span class="hint" id="catSrc"></span>
+      <button class="btn sm" id="bRefresh">⟳ Обновить список</button>
+    </div>
+    <div class="vgrid" id="vgrid"><div class="empty"><span class="spin"></span> Загружаю каталог…</div></div>
+    <div class="vinfo">Папка голосов:
+      <div class="path"><input type="text" id="voicesDir" readonly>
+        <button class="btn sm" id="bVDir">Изменить</button><button class="btn sm" id="bOpenV">↗ Открыть</button></div>
+      <span style="margin-left:auto">Голоса: huggingface.co/rhasspy/piper-voices</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ================= ИМПОРТ ================= -->
+<div class="overlay" id="ovImport">
+  <div class="modal">
+    <header><h3>Вставить текст и разбить на фразы</h3><button class="ibtn" id="xImport">✕</button></header>
+    <div class="body">
+      <div class="modes" id="modes">
+        <button data-m="line" class="on">Каждая строка</button>
+        <button data-m="blank">По пустой строке</button>
+        <button data-m="sep">По разделителю</button>
+        <button data-m="sentence">По предложениям</button>
+      </div>
+      <div id="sepRow" style="display:none;align-items:center;gap:8px" class="tiny">
+        Разделитель: <input type="text" id="sepInput" value="---" style="width:120px">
+      </div>
+      <div class="imptools">
+        <button class="btn sm" id="impPaste">📋 Вставить из буфера</button>
+        <button class="btn sm" id="impFile">📂 Открыть .txt</button>
+        <button class="btn sm ghost danger" id="impClr">Очистить</button>
+        <span class="sp"></span>
+        <span class="hint">Правая кнопка мыши — вырезать, копировать, вставить</span>
+      </div>
+      <div class="impsplit">
+        <div><div class="colh">Текст для озвучки</div>
+          <textarea id="impText" spellcheck="true" placeholder="Вставьте или напишите текст здесь — его можно править прямо тут.&#10;&#10;Имя файла можно задать прямо в строке:&#10;privet | Привет, я учёный!&#10;experiment_start | Начинаем первый опыт."></textarea></div>
+        <div><div class="colh">Имена файлов <button class="btn sm" id="impNamesFile" title="Загрузить список имён из файла">📂</button></div>
+          <textarea id="impNames" spellcheck="false" placeholder="Необязательно.&#10;По одному имени&#10;на строку, по порядку фраз:&#10;&#10;intro&#10;scientist_hello&#10;cell_found"></textarea></div>
+        <div><div class="colh">Что получится</div><div class="preview" id="impPrev"></div></div>
+      </div>
+      <div class="tiny" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        Имя прямо в строке текста:
+        <select id="impNameSep" class="tiny" style="padding:4px 8px">
+          <option value="|">имя | текст</option>
+          <option value="tab">имя [Tab] текст — из Excel</option>
+          <option value=";">имя ; текст</option>
+          <option value="=">имя = текст</option>
+          <option value="none">не искать</option>
+        </select>
+        <span class="muted">Имя из строки главнее имени из списка. Заданные имена используются как есть, без номера.</span>
+      </div>
+    </div>
+    <div class="foot">
+      <span class="preview-count" id="impCount">Фраз: <b>0</b></span>
+      <button class="btn" id="impAppend">Добавить к списку</button>
+      <button class="btn pri" id="impReplace">Заменить список</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ЛИЦЕНЗИЯ ГОЛОСА ================= -->
+<div class="overlay" id="ovLic">
+  <div class="modal" style="width:min(760px,92vw)">
+    <header><h3 id="licTitle">Лицензия голоса</h3><button class="ibtn" id="xLic">✕</button></header>
+    <div class="body">
+      <div class="lic-sum" id="licSum"></div>
+      <div class="note">
+        <b>Голоса — отдельные работы со своими лицензиями.</b> Каждая модель обучена на чужом наборе записей (датасете),
+        и условия использования задаёт автор этого датасета: у одних голосов разрешено почти всё (CC0, CC BY, MIT),
+        у других — <b>только некоммерческое использование</b> (например, CC BY-NC) или обязательно указание автора.
+        Лицензия Piper Studio на голоса <b>не распространяется</b> и никаких прав на них не даёт.
+        Особенно внимательно проверьте условия, если озвучка пойдёт в игру, видео или другой публикуемый/платный проект.
+      </div>
+      <div class="tiny muted">Карточка модели (MODEL_CARD):</div>
+      <pre class="lic-card" id="licCard">Загрузка…</pre>
+      <div class="tiny"><a class="lnk" id="licPage">Открыть страницу голоса на HuggingFace ↗</a></div>
+    </div>
+    <div class="foot">
+      <label class="chk" id="licAgreeRow" style="margin-right:auto"><input type="checkbox" id="licAgree"> Я ознакомился с лицензией голоса и принимаю её условия</label>
+      <button class="btn" id="licCancel">Закрыть</button>
+      <button class="btn pri" id="licGo" disabled>⇣ Скачать</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= О ПРОГРАММЕ ================= -->
+<div class="overlay" id="ovAbout">
+  <div class="modal" style="width:min(720px,92vw)">
+    <header><div class="about-head">
+      <img src="icon.png" alt="" style="width:52px;height:52px">
+      <div><h3>Piper Studio</h3><div class="tiny muted" id="abVer"></div></div></div>
+      <button class="ibtn" id="xAbout">✕</button></header>
+    <div class="body">
+      <div class="kv">
+        <span>Автор</span><span id="abAuthor"></span>
+        <span>Лицензия программы</span><span><b id="abLic"></b> — <a class="lnk" id="abShowLic">полный текст</a></span>
+      </div>
+      <div class="note">
+        Piper Studio — <b>свободная программа</b>: её можно бесплатно использовать, копировать, распространять и изменять
+        на условиях GNU GPL версии 3 или (по вашему выбору) любой более поздней. Если вы распространяете изменённую
+        версию, она тоже должна идти под GPL и с исходным кодом. Программа предоставляется <b>«как есть», без каких-либо гарантий</b>.
+        <br>Лицензия выбрана GPL, потому что программа включает движок Piper (пакет piper-tts), который сам распространяется под GPL-3.0.
+      </div>
+      <table class="comp">
+        <tr><td>Piper TTS (piper-tts, OHF-Voice/piper1-gpl)</td><td>GPL-3.0-or-later</td></tr>
+        <tr><td>Piper 1.2 (rhasspy/piper, старая версия)</td><td>MIT</td></tr>
+        <tr><td>eSpeak NG (фонемизация, внутри piper-tts)</td><td>GPL-3.0</td></tr>
+        <tr><td>ONNX Runtime</td><td>MIT</td></tr>
+        <tr><td>pywebview</td><td>BSD-3-Clause</td></tr>
+      </table>
+      <div class="lic-sum"><b>⚠ Лицензии голосов — отдельная тема.</b> Голосовые модели не входят в программу, а скачиваются
+        отдельно, и у каждой своя лицензия (некоторые — только для некоммерческого использования).
+        Перед скачиванием программа показывает карточку модели с лицензией — ознакомьтесь с ней.
+        Карточка сохраняется рядом с голосом (<code>*.MODEL_CARD.md</code>), её можно открыть кнопкой «§» на вкладке «Голоса».</div>
+      <pre class="lic-card" id="abLicText" style="display:none;max-height:300px"></pre>
+    </div>
+    <div class="foot"><span style="margin-right:auto" class="tiny muted">Голоса: huggingface.co/rhasspy/piper-voices</span>
+      <button class="btn pri" id="abOk">Понятно</button></div>
+  </div>
+</div>
+
+<!-- ================= КОНТЕКСТНОЕ МЕНЮ ================= -->
+<div id="ctx">
+  <button data-a="undo"><span class="ic">↶</span>Отменить<span class="kb">Ctrl+Z</span></button>
+  <button data-a="redo"><span class="ic">↷</span>Повторить<span class="kb">Ctrl+Y</span></button>
+  <hr>
+  <button data-a="cut"><span class="ic">✂</span>Вырезать<span class="kb">Ctrl+X</span></button>
+  <button data-a="copy"><span class="ic">⧉</span>Копировать<span class="kb">Ctrl+C</span></button>
+  <button data-a="paste"><span class="ic">📋</span>Вставить<span class="kb">Ctrl+V</span></button>
+  <button data-a="delete"><span class="ic">⌫</span>Удалить</button>
+  <hr>
+  <button data-a="all"><span class="ic">▣</span>Выделить всё<span class="kb">Ctrl+A</span></button>
+  <div id="ctxPhrase"><hr>
+    <button data-a="split"><span class="ic">⤓</span>Разделить фразу здесь</button>
+    <button data-a="join"><span class="ic">⤒</span>Объединить со следующей</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtMB=b=>b? (b/1048576).toFixed(b>10485760?0:1)+' МБ' : '—';
+let api=null, S={}, installed=[], catalog=[], phrases=[], dl={}, busy=false, uid=1, player=new Audio(), playingBtn=null;
+
+function toast(msg,kind=''){const t=document.createElement('div');t.className='toast '+kind;t.textContent=msg;
+  $('#toasts').appendChild(t);setTimeout(()=>t.remove(),kind==='err'?7000:3500)}
+
+/* ---------- tabs */
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+b.dataset.page));
+  if(b.dataset.page==='voices'&&!catalog.length) loadCatalog(false)});
+
+/* ---------- audio */
+function play(src,btn){
+  if(playingBtn){playingBtn.textContent=playingBtn.dataset.icon||'▶';}
+  if(playingBtn===btn&&!player.paused){player.pause();playingBtn=null;return}
+  player.src=src;player.play().catch(()=>toast('Не удалось воспроизвести','err'));
+  playingBtn=btn; if(btn){btn.dataset.icon=btn.dataset.icon||btn.textContent;btn.textContent='■'}
+}
+player.onended=()=>{if(playingBtn){playingBtn.textContent=playingBtn.dataset.icon||'▶';playingBtn=null}};
+player.onerror=()=>{if(playingBtn){playingBtn.textContent=playingBtn.dataset.icon||'▶';playingBtn=null;toast('Образец недоступен (нужен интернет)','err')}};
+
+/* ---------- phrases */
+function newPhrase(text='',name=''){return{id:uid++,text,name,status:'',path:'',dur:0,file:''}}
+let saveT=null;
+function saveSession(){clearTimeout(saveT);saveT=setTimeout(()=>api&&api.set_settings({phrases:phrases.map(p=>({text:p.text,name:p.name}))}),600)}
+
+function renderList(){
+  $('#cntPhr').textContent=phrases.length;
+  updateGo();
+  const L=$('#list');
+  if(!phrases.length){L.innerHTML=`<div class="empty"><div class="big">🎙</div><h3>Список фраз пуст</h3>
+    Нажмите <b>«Вставить текст»</b>, чтобы вставить сразу много фраз и разбить их — по строкам, пустым строкам, разделителю или предложениям.<br><br>
+    Каждая фраза озвучится в <b>отдельный WAV-файл</b>.</div>`;return}
+  L.innerHTML='';
+  phrases.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='phrase '+(p.status||'');d.dataset.id=p.id;
+    d.innerHTML=`<div class="num">${String(i+1).padStart(2,'0')}</div>
+      <div><textarea rows="1" placeholder="Текст фразы…">${esc(p.text)}</textarea>
+        <div class="meta"><input type="text" class="nm" placeholder="имя файла (авто)" value="${esc(p.name)}">
+          <span class="chars">${p.text.length} симв.</span><span class="st">${pill(p)}</span></div></div>
+      <div class="side-btns">
+        <button class="ibtn play pv" title="Прослушать (Ctrl+Enter)">▶</button>
+        <button class="ibtn up" title="Выше">↑</button><button class="ibtn dn" title="Ниже">↓</button>
+        <button class="ibtn del" title="Удалить">✕</button></div>`;
+    const ta=d.querySelector('textarea');
+    const fit=()=>{ta.style.height='auto';ta.style.height=Math.max(40,ta.scrollHeight+2)+'px'};
+    setTimeout(fit);
+    ta.oninput=()=>{p.text=ta.value;d.querySelector('.chars').textContent=p.text.length+' симв.';fit();saveSession()};
+    ta.onkeydown=e=>{if(e.key==='Enter'&&e.ctrlKey){e.preventDefault();previewPhrase(p,d.querySelector('.pv'))}};
+    d.querySelector('.nm').oninput=e=>{p.name=e.target.value;saveSession()};
+    d.querySelector('.pv').onclick=e=>previewPhrase(p,e.currentTarget);
+    d.querySelector('.up').onclick=()=>move(i,-1);
+    d.querySelector('.dn').onclick=()=>move(i,1);
+    d.querySelector('.del').onclick=()=>{phrases.splice(i,1);renderList();saveSession()};
+    const fb=d.querySelector('.fileplay'); if(fb) fb.onclick=e=>playFile(p,e.currentTarget);
+    L.appendChild(d);
+  });
+}
+function pill(p){
+  if(p.status==='work')return`<span class="pill work"><span class="spin"></span> озвучка</span>`;
+  if(p.status==='done')return`<span class="pill done">✓ ${esc(p.file)} · ${p.dur.toFixed(1)} с</span> <button class="ibtn play fileplay" title="Прослушать файл">♫</button>`;
+  if(p.status==='error')return`<span class="pill error" title="${esc(p.err)}">ошибка</span>`;
+  return'';
+}
+function updateCard(p){
+  const d=document.querySelector(`.phrase[data-id="${p.id}"]`);if(!d)return;
+  d.className='phrase '+(p.status||'');d.querySelector('.st').innerHTML=pill(p);
+  const fb=d.querySelector('.fileplay'); if(fb) fb.onclick=e=>playFile(p,e.currentTarget);
+  if(p.status==='work') d.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function move(i,dir){const j=i+dir;if(j<0||j>=phrases.length)return;[phrases[i],phrases[j]]=[phrases[j],phrases[i]];renderList();saveSession()}
+async function playFile(p,btn){const a=await api.get_audio(p.path);if(a)play(a,btn);else toast('Файл не найден','err')}
+
+function params(){return{voice:$('#sVoice').value,speaker:$('#sSpk').value,speed:+$('#rSpeed').value,
+  noise_scale:+$('#rNoise').value,noise_w:+$('#rNoiseW').value,volume:+$('#rVol').value,
+  fx_pitch:+$('#rPitch').value,fx_effect:$('#fxEffect').value,fx_amount:+$('#rAmt').value,fx_reverb:+$('#rRev').value,
+  fx_room:+$('#rRoom').value,fx_echo:+$('#rEcho').value,fx_echo_ms:+$('#rEchoMs').value}}
+async function previewPhrase(p,btn){
+  if(!p.text.trim())return toast('Пустая фраза');
+  if(!$('#sVoice').value)return toast('Сначала скачайте и выберите голос','err');
+  if(playingBtn===btn&&!player.paused){player.pause();btn.textContent='▶';playingBtn=null;return}
+  btn.innerHTML='<span class="spin"></span>';
+  const r=await api.preview(p.text,params());
+  btn.textContent='▶';
+  if(r.ok)play(r.audio,btn);else toast(r.error,'err');
+}
+
+/* ---------- import */
+let mode='line';
+function splitText(t){
+  t=t.replace(/\r/g,'');let parts;
+  if(mode==='line')parts=t.split('\n');
+  else if(mode==='blank')parts=t.split(/\n[ \t]*\n/);
+  else if(mode==='sep'){const s=$('#sepInput').value||'---';parts=t.split(s)}
+  else parts=t.replace(/\n+/g,' ').match(/[^.!?…]+(?:[.!?…]+["»”)]*|$)/g)||[];
+  const sep=$('#impNameSep').value;
+  const re=sep==='none'?null:sep==='tab'?/^([^\t]{1,120})\t(.+)$/:new RegExp('^([^'+sep.replace(/[|=]/g,'\\$&')+']{1,120})'+sep.replace(/[|]/g,'\\|')+'(.+)$');
+  const list=parseNames($('#impNames').value);
+  const tidy=sep==='tab'?(x=>x.replace(/[ \r]*\n[ \r]*/g,' ').trim()):(x=>x.replace(/\s*\n\s*/g,' ').trim());
+  return parts.map(tidy).filter(Boolean).map((s,i)=>{
+    let name='';const m=re&&s.match(re);
+    if(m){name=m[1].trim();s=m[2].trim()}
+    if(!name&&list[i])name=list[i];
+    return newPhrase(s,name)});
+}
+function parseNames(t){return t.replace(/\r/g,'').split('\n').map(x=>x.trim().replace(/\.wav$/i,''))}
+function nonEmpty(a){return a.filter(Boolean).length}
+let prevT=null;
+function updImpCount(){clearTimeout(prevT);prevT=setTimeout(()=>{
+  const ps=splitText($('#impText').value);
+  const nl=parseNames($('#impNames').value);while(nl.length&&!nl[nl.length-1])nl.pop();
+  $('#impCount').innerHTML='Фраз: <b>'+ps.length+'</b>'+(nl.length?` · имён в списке: <b class="${nl.length!==ps.length?'mismatch':''}">${nl.length}</b>`+(nl.length!==ps.length?' <span class="mismatch">(не совпадает)</span>':''):'');
+  $('#impPrev').innerHTML=ps.length?ps.slice(0,500).map((p,i)=>`<div class="pi"><b>${i+1}</b><div>${p.name?`<span class="fn">${esc(p.name)}.wav</span>`:'<span class="fn auto">авто</span>'} ${esc(p.text)}</div></div>`).join('')
+    :'<div class="ph">Здесь будет видно, как текст разобьётся на фразы.</div>'},120)}
+async function insertInto(el,text){
+  el.focus();
+  if(!document.execCommand('insertText',false,text)){ // запасной вариант
+    const s=el.selectionStart,e=el.selectionEnd;el.setRangeText(text,s,e,'end');el.dispatchEvent(new Event('input',{bubbles:true}))}
+}
+async function readClipboard(){
+  let t=await api.clipboard_get();
+  if(t==null){try{t=await navigator.clipboard.readText()}catch(e){t=null}}
+  return t;
+}
+$('#impPaste').onclick=async()=>{const t=await readClipboard();if(t==null)return toast('Буфер обмена недоступен — используйте Ctrl+V','err');
+  if(!t)return toast('Буфер обмена пуст');const ta=$('#impText');
+  if(ta.value&&!/\n$/.test(ta.value)){ta.selectionStart=ta.selectionEnd=ta.value.length}
+  await insertInto(ta,t)};
+$('#impFile').onclick=async()=>{const r=await api.open_text_file();if(!r)return;if(!r.ok)return toast(r.error,'err');
+  const ta=$('#impText');ta.focus();ta.select();await insertInto(ta,r.text);toast('Загружен файл: '+r.name,'ok')};
+$('#impClr').onclick=()=>{const ta=$('#impText');ta.focus();ta.select();document.execCommand('delete');updImpCount()};
+$$('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#modes button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#sepRow').style.display=mode==='sep'?'flex':'none';updImpCount()});
+$('#impText').oninput=updImpCount;$('#sepInput').oninput=updImpCount;$('#impNameSep').onchange=updImpCount;$('#impNames').oninput=updImpCount;
+$('#impNamesFile').onclick=async()=>{const r=await api.open_text_file();if(!r)return;if(!r.ok)return toast(r.error,'err');
+  const ta=$('#impNames');ta.focus();ta.select();await insertInto(ta,r.text.replace(/\r/g,'').trim());updImpCount();toast('Имена загружены: '+r.name,'ok')};
+$('#bNames').onclick=async()=>{if(!phrases.length)return toast('Сначала добавьте фразы');
+  const r=await api.open_text_file();if(!r)return;if(!r.ok)return toast(r.error,'err');
+  const nl=parseNames(r.text);while(nl.length&&!nl[nl.length-1])nl.pop();
+  let n=0;phrases.forEach((p,i)=>{if(nl[i]){p.name=nl[i];n++}});renderList();saveSession();
+  toast(`Имена заданы: ${n} из ${phrases.length}`+(nl.length!==phrases.length?` (в файле ${nl.length} строк — проверьте порядок)`:''),nl.length!==phrases.length?'err':'ok')};
+$('#bImport').onclick=()=>{$('#ovImport').classList.add('on');$('#impText').focus();updImpCount()};
+$('#xImport').onclick=()=>$('#ovImport').classList.remove('on');
+function doImport(replace){const add=splitText($('#impText').value);if(!add.length)return toast('Нет фраз');
+  phrases=replace?add:phrases.concat(add);$('#impText').value='';$('#impNames').value='';$('#ovImport').classList.remove('on');
+  renderList();saveSession();toast('Добавлено фраз: '+add.length,'ok')}
+$('#impAppend').onclick=()=>doImport(false);$('#impReplace').onclick=()=>doImport(true);
+$('#bAdd').onclick=()=>{phrases.push(newPhrase());renderList();saveSession();
+  const tas=$$('#list textarea');tas[tas.length-1].focus()};
+$('#bClear').onclick=()=>{if(phrases.length&&confirmClear()){phrases=[];renderList();saveSession()}};
+let clearArm=0;function confirmClear(){if(Date.now()-clearArm<2500)return true;clearArm=Date.now();toast('Нажмите ещё раз, чтобы очистить');return false}
+
+/* ---------- side settings */
+function fillVoiceSelect(){
+  const sel=$('#sVoice'),cur=sel.value||S.voice;
+  sel.innerHTML=installed.map(v=>`<option value="${esc(v.key)}">${esc(v.key)}${v.lang_name?' — '+esc(v.lang_name):''}</option>`).join('');
+  if(installed.some(v=>v.key===cur))sel.value=cur;
+  $('#noVoiceHint').style.display=installed.length?'none':'block';
+  $('#cntVoices').textContent=installed.length;
+  onVoiceChange(false);
+}
+function curVoice(){return installed.find(v=>v.key===$('#sVoice').value)}
+function onVoiceChange(save=true){
+  const v=curVoice();const spk=v?v.speakers:[];
+  $('#fSpk').style.display=spk.length?'block':'none';
+  $('#sSpk').innerHTML=spk.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  if(spk.some(s=>String(s.id)===String(S.speaker)))$('#sSpk').value=S.speaker;
+  if(save){S.voice=$('#sVoice').value;api.set_settings({voice:S.voice})}
+  updateGo();
+}
+$('#sVoice').onchange=()=>onVoiceChange(true);
+$('#sSpk').onchange=()=>{S.speaker=$('#sSpk').value;api.set_settings({speaker:S.speaker})};
+const sliders=[['rSpeed','vSpeed','speed',v=>'×'+(+v).toFixed(2)],['rNoise','vNoise','noise_scale',v=>(+v).toFixed(2)],
+  ['rNoiseW','vNoiseW','noise_w',v=>(+v).toFixed(2)],['rVol','vVol','volume',v=>Math.round(v*100)+'%'],['rPause','vPause','pause_ms',v=>v+' мс'],
+  ['rPitch','vPitch','fx_pitch',v=>(v>0?'+':'')+(+v)+' полут.'],['rAmt','vAmt','fx_amount',v=>v+'%'],
+  ['rRev','vRev','fx_reverb',v=>v>0?v+'%':'выкл'],['rRoom','vRoom','fx_room',v=>v<34?'комната':v<67?'зал':'огромный'],
+  ['rEcho','vEcho','fx_echo',v=>v>0?v+'%':'выкл'],['rEchoMs','vEchoMs','fx_echo_ms',v=>v+' мс']];
+sliders.forEach(([r,l,k,f])=>{$('#'+r).oninput=e=>{$('#'+l).textContent=f(e.target.value);S[k]=+e.target.value;
+  clearTimeout(window['t'+k]);window['t'+k]=setTimeout(()=>api.set_settings({[k]:S[k]}),400);
+  if(k.startsWith('fx_')&&!applyingPreset){$('#fxPreset').value='';S.fx_preset='';api.set_settings({fx_preset:''});fxVis()}}});
+let applyingPreset=false;
+const FX_PRESETS={
+  none:{fx_pitch:0,fx_effect:'none',fx_amount:70,fx_reverb:0,fx_room:40,fx_echo:0,fx_echo_ms:250},
+  scientist:{fx_pitch:-1,fx_effect:'none',fx_amount:70,fx_reverb:18,fx_room:25,fx_echo:0,fx_echo_ms:250},
+  giant:{fx_pitch:-5,fx_effect:'none',fx_amount:70,fx_reverb:30,fx_room:70,fx_echo:0,fx_echo_ms:250},
+  toon:{fx_pitch:4,fx_effect:'none',fx_amount:70,fx_reverb:0,fx_room:40,fx_echo:0,fx_echo_ms:250},
+  chipmunk:{fx_pitch:8,fx_effect:'none',fx_amount:70,fx_reverb:0,fx_room:40,fx_echo:0,fx_echo_ms:250},
+  robot:{fx_pitch:-2,fx_effect:'robot',fx_amount:85,fx_reverb:12,fx_room:20,fx_echo:0,fx_echo_ms:250},
+  ghost:{fx_pitch:-3,fx_effect:'none',fx_amount:70,fx_reverb:60,fx_room:80,fx_echo:35,fx_echo_ms:420},
+  radio:{fx_pitch:0,fx_effect:'radio',fx_amount:85,fx_reverb:0,fx_room:40,fx_echo:0,fx_echo_ms:250},
+  phone:{fx_pitch:0,fx_effect:'phone',fx_amount:90,fx_reverb:0,fx_room:40,fx_echo:0,fx_echo_ms:250},
+  megaphone:{fx_pitch:0,fx_effect:'megaphone',fx_amount:80,fx_reverb:15,fx_room:60,fx_echo:25,fx_echo_ms:180},
+  oldradio:{fx_pitch:0,fx_effect:'oldradio',fx_amount:85,fx_reverb:0,fx_room:40,fx_echo:0,fx_echo_ms:250},
+  hall:{fx_pitch:0,fx_effect:'none',fx_amount:70,fx_reverb:55,fx_room:70,fx_echo:0,fx_echo_ms:250},
+  cave:{fx_pitch:0,fx_effect:'none',fx_amount:70,fx_reverb:70,fx_room:95,fx_echo:30,fx_echo_ms:320},
+};
+function fxVis(){$('#fAmt').style.display=$('#fxEffect').value==='none'?'none':'block';
+  $('#fRoom').style.display=+$('#rRev').value>0?'block':'none';$('#fEchoMs').style.display=+$('#rEcho').value>0?'block':'none'}
+function applyFxPreset(name){const p=FX_PRESETS[name];if(!p)return;applyingPreset=true;Object.assign(S,p);
+  $('#fxEffect').value=p.fx_effect;applySliders();applyingPreset=false;S.fx_preset=name;$('#fxPreset').value=name;
+  api.set_settings(Object.assign({fx_preset:name},p));fxVis()}
+$('#fxPreset').onchange=e=>{if(e.target.value)applyFxPreset(e.target.value);else{S.fx_preset='';api.set_settings({fx_preset:''})}};
+$('#fxEffect').onchange=e=>{S.fx_effect=e.target.value;if(S.fx_effect!=='none'&&!(+S.fx_amount))S.fx_amount=70,applySliders();
+  $('#fxPreset').value='';S.fx_preset='';api.set_settings({fx_effect:S.fx_effect,fx_amount:S.fx_amount,fx_preset:''});fxVis()};
+$('#resetFx').onclick=e=>{e.preventDefault();applyFxPreset('none')};
+function applySliders(){sliders.forEach(([r,l,k,f])=>{$('#'+r).value=S[k];$('#'+l).textContent=f(S[k])})}
+$('#resetP').onclick=e=>{e.preventDefault();const v=curVoice();const d=v?v.defaults:{noise_scale:.667,noise_w:.8,length_scale:1};
+  Object.assign(S,{speed:+(1/(d.length_scale||1)).toFixed(2),noise_scale:d.noise_scale,noise_w:d.noise_w,volume:1});applySliders();
+  api.set_settings({speed:S.speed,noise_scale:S.noise_scale,noise_w:S.noise_w,volume:1})};
+[['cNum','numbering'],['cLatin','latin'],['cMerge','merge']].forEach(([id,k])=>$('#'+id).onchange=e=>{S[k]=e.target.checked;
+  api.set_settings({[k]:S[k]});$('#fPause').style.display=S.merge?'block':'none'});
+async function pickDir(kind){const r=await api.choose_folder(kind);if(r&&r.error)return toast(r.error,'err');
+  if(r){S[kind]=r;$('#outDir').value=S.output_dir;$('#voicesDir').value=S.voices_dir;
+    if(kind==='voices_dir'){const st=await api.get_state();installed=st.installed;fillVoiceSelect();renderVoices()}}}
+$('#bOut').onclick=()=>pickDir('output_dir');$('#bVDir').onclick=()=>pickDir('voices_dir');
+$('#bOpenOut').onclick=()=>api.open_folder('output_dir');$('#bOpenV').onclick=()=>api.open_folder('voices_dir');
+
+/* ---------- synth */
+function updateGo(){const n=phrases.filter(p=>p.text.trim()).length;
+  $('#bGo').textContent=busy?'Идёт озвучка…':`▶ Озвучить все (${n})`;
+  $('#bGo').disabled=busy||!n||!$('#sVoice').value||!S.piper_ok}
+$('#bGo').onclick=async()=>{
+  phrases.forEach(p=>{p.status='';p.path=''});renderList();
+  const job=Object.assign(params(),{items:phrases.map(p=>({id:p.id,text:p.text,name:p.name})),
+    output_dir:S.output_dir,numbering:S.numbering,latin:S.latin,merge:S.merge,pause_ms:S.pause_ms});
+  const r=await api.synthesize(job);if(!r.ok)return toast(r.error,'err');
+  busy=true;updateGo();$('#bStop').style.display='inline';$('#bar').style.width='0';
+};
+$('#bStop').onclick=e=>{e.preventDefault();api.cancel();$('#gstat').textContent='Останавливаю…'};
+
+/* ---------- события из Python */
+window.onPy=e=>{
+  if(e.type==='item'){const p=phrases.find(x=>x.id===e.id);if(!p)return;
+    p.status=e.status==='skip'?'':e.status;p.path=e.path||'';p.file=e.file||'';p.dur=e.dur||0;p.err=e.error||'';updateCard(p)}
+  else if(e.type==='progress'){$('#bar').style.width=(e.done/e.total*100)+'%'}
+  else if(e.type==='synth_status'){$('#gstat').textContent=e.text}
+  else if(e.type==='synth_done'){busy=false;updateGo();$('#bStop').style.display='none';
+    if(!e.ok){$('#gstat').textContent='Ошибка';toast(e.error,'err');return}
+    $('#bar').style.width='100%';
+    $('#gstat').innerHTML=`${e.cancelled?'Остановлено':'Готово'}: ${e.count} файл(ов)${e.errors?', ошибок: '+e.errors:''} · <a href="#" id="openRes" style="color:var(--acc)">открыть папку</a>`;
+    $('#openRes').onclick=ev=>{ev.preventDefault();api.open_folder(e.out_dir)};
+    toast(`Озвучено файлов: ${e.count}${e.merged?' + общий файл':''}`,'ok')}
+  else if(e.type==='dl_progress'){dl[e.key]={done:e.done,total:e.total};updVCard(e.key)}
+  else if(e.type==='dl_done'){delete dl[e.key];
+    if(e.ok){installed=e.installed;fillVoiceSelect();if(!$('#sVoice').value||installed.length===1){$('#sVoice').value=e.key;onVoiceChange(true)}
+      toast('Голос установлен: '+e.key,'ok')}
+    else toast('Не скачалось: '+e.error,'err');
+    renderVoices()}
+};
+
+/* ---------- voices catalog */
+async function loadCatalog(force){
+  $('#vgrid').innerHTML='<div class="empty"><span class="spin"></span> Загружаю каталог…</div>';
+  const r=await api.load_catalog(force);
+  if(!r.ok){$('#vgrid').innerHTML=`<div class="empty">${esc(r.error)}</div>`;return}
+  catalog=r.voices;
+  $('#catSrc').textContent=`${catalog.length} голосов · источник: ${r.source}`+(r.net_error&&r.source!=='интернет'?' (нет сети)':'');
+  const langs={};catalog.forEach(v=>langs[v.code]=langs[v.code]||`${v.lang_native||v.lang_en} (${v.code})`);
+  const sel=$('#vLang'),cur=sel.value||S.lang_filter||'';
+  sel.innerHTML='<option value="">Все языки</option>'+Object.keys(langs).sort((a,b)=>langs[a].localeCompare(langs[b]))
+    .map(c=>`<option value="${c}">${esc(langs[c])}</option>`).join('');
+  sel.value=langs[cur]?cur:'';
+  renderVoices();
+}
+function renderVoices(){
+  if(!catalog.length)return;
+  const q=$('#vSearch').value.toLowerCase().trim(),lang=$('#vLang').value,qual=$('#vQual').value,only=$('#vOnlyInst').checked;
+  const inst=new Set(installed.map(v=>v.key));
+  const list=catalog.filter(v=>(!lang||v.code===lang)&&(!qual||v.quality===qual)&&(!only||inst.has(v.key))&&
+    (!q||(v.key+' '+v.lang_en+' '+v.lang_native+' '+v.country).toLowerCase().includes(q)));
+  const G=$('#vgrid');
+  if(!list.length){G.innerHTML='<div class="empty">Ничего не найдено</div>';return}
+  G.innerHTML=list.map(v=>`<div class="vcard ${inst.has(v.key)?'inst':''}" data-key="${esc(v.key)}">
+    <div class="vtop"><div><div class="vname">${esc(v.name.replace(/_/g,' '))}</div>
+      <div class="vlang">${esc(v.lang_native)} · ${esc(v.country)}</div></div><span class="code">${esc(v.code)}</span></div>
+    <div class="tags"><span class="tag q-${v.quality}">${v.quality}</span><span class="tag">${fmtMB(v.size)}</span>
+      ${v.speakers>1?`<span class="tag">дикторов: ${v.speakers}</span>`:''}</div>
+    <div class="vact">${vActions(v,inst.has(v.key))}</div></div>`).join('');
+  G.querySelectorAll('.vcard').forEach(bindVCard);
+}
+function vActions(v,isInst){
+  const sample=`<button class="ibtn play smp" title="Послушать образец (онлайн)">▶</button>`;
+  if(dl[v.key]){const p=dl[v.key].total?dl[v.key].done/dl[v.key].total*100:0;
+    return `${sample}<div class="dlbar"><i style="width:${p}%"></i><span>${p.toFixed(0)}% · ${fmtMB(dl[v.key].done)}</span></div><button class="ibtn cdl" title="Отмена">✕</button>`}
+  const lic=`<button class="ibtn lic" title="Лицензия голоса">§</button>`;
+  if(isInst)return `${sample}${lic}<span class="okmark grow">✓ Установлен</span><button class="btn sm use">Выбрать</button><button class="btn sm ghost danger rm">Удалить</button>`;
+  return `${sample}${lic}<span class="grow"></span><button class="btn sm pri get">⇣ Скачать…</button>`;
+}
+function bindVCard(c){const key=c.dataset.key,v=catalog.find(x=>x.key===key);
+  const q=s=>c.querySelector(s);
+  q('.smp').onclick=e=>play(v.sample,e.currentTarget);
+  if(q('.get'))q('.get').onclick=()=>openLicense(v,true);
+  if(q('.lic'))q('.lic').onclick=()=>openLicense(v,false);
+  if(q('.cdl'))q('.cdl').onclick=()=>api.cancel_download(key);
+  if(q('.use'))q('.use').onclick=()=>{$('#sVoice').value=key;onVoiceChange(true);$('nav button[data-page=synth]').click();toast('Голос выбран: '+key,'ok')};
+  if(q('.rm'))q('.rm').onclick=async e=>{const b=e.currentTarget;
+    if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Точно?';setTimeout(()=>{b.dataset.arm='';b.textContent='Удалить'},2500);return}
+    const r=await api.delete_voice(key);installed=r.installed;fillVoiceSelect();renderVoices();
+    r.ok?toast('Удалён: '+key):toast(r.error,'err')};
+}
+function updVCard(key){const c=document.querySelector(`.vcard[data-key="${CSS.escape(key)}"]`);if(!c)return;
+  const v=catalog.find(x=>x.key===key);c.querySelector('.vact').innerHTML=vActions(v,installed.some(i=>i.key===key));bindVCard(c)}
+$('#vSearch').oninput=renderVoices;$('#vQual').onchange=renderVoices;$('#vOnlyInst').onchange=renderVoices;
+$('#vLang').onchange=()=>{S.lang_filter=$('#vLang').value;api.set_settings({lang_filter:S.lang_filter});renderVoices()};
+$('#bRefresh').onclick=()=>loadCatalog(true);
+
+/* ---------- лицензия голоса */
+let licVoice=null;
+async function openLicense(v,forDownload){
+  licVoice=v;
+  $('#licTitle').textContent='Лицензия голоса — '+v.key;
+  $('#licAgree').checked=false;$('#licGo').disabled=true;
+  $('#licAgreeRow').style.display=forDownload?'flex':'none';$('#licGo').style.display=forDownload?'inline-flex':'none';
+  $('#licCancel').textContent=forDownload?'Отмена':'Закрыть';
+  $('#licSum').innerHTML='<span class="spin"></span> Загружаю карточку модели…';$('#licCard').textContent='…';
+  $('#ovLic').classList.add('on');
+  const r=await api.get_model_card(v.key);
+  if(licVoice!==v)return;
+  $('#licPage').onclick=()=>api.open_url(r.page||v.page);
+  if(r.ok){
+    $('#licCard').textContent=r.text;
+    $('#licSum').innerHTML=r.licenses.length
+      ?'<b>Указанная лицензия:</b><ul>'+r.licenses.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>'
+      :'<b>Лицензия в карточке явно не указана.</b> Проверьте источник датасета по ссылке в карточке или на странице голоса.';
+  }else{
+    $('#licCard').textContent='Карточку загрузить не удалось'+(r.error?': '+r.error:'')+'.';
+    $('#licSum').innerHTML='<b>Не удалось получить лицензию.</b> Откройте страницу голоса на HuggingFace и прочитайте файл MODEL_CARD перед использованием.';
+  }
+}
+$('#licAgree').onchange=e=>$('#licGo').disabled=!e.target.checked;
+const closeLic=()=>{$('#ovLic').classList.remove('on');licVoice=null};
+$('#xLic').onclick=closeLic;$('#licCancel').onclick=closeLic;
+$('#licGo').onclick=async()=>{const v=licVoice;closeLic();if(!v)return;
+  const r=await api.download_voice(v.key);if(!r.ok)return toast(r.error,'err');
+  dl[v.key]={done:0,total:v.size};updVCard(v.key)};
+
+/* ---------- о программе */
+function openAbout(){$('#ovAbout').classList.add('on')}
+$('#bAbout').onclick=openAbout;
+const closeAbout=()=>{$('#ovAbout').classList.remove('on');if(!S.about_seen){S.about_seen=true;api.set_settings({about_seen:true})}};
+$('#xAbout').onclick=closeAbout;$('#abOk').onclick=closeAbout;
+$('#abShowLic').onclick=async()=>{const b=$('#abLicText');
+  if(b.style.display==='none'){b.textContent=await api.get_license_text();b.style.display='block'}else b.style.display='none'};
+
+/* ---------- контекстное меню (правая кнопка мыши) */
+const ctx=$('#ctx');let ctxEl=null,ctxSel=[0,0];
+document.addEventListener('contextmenu',e=>{
+  e.preventDefault();
+  const el=e.target.closest('textarea,input[type=text],input[type=search]');
+  if(!el){hideCtx();return}
+  ctxEl=el;if(document.activeElement!==el)el.focus();
+  ctxSel=[el.selectionStart,el.selectionEnd];
+  const sel=ctxSel[0]!==ctxSel[1],ro=el.readOnly;
+  const en={undo:!ro,redo:!ro,cut:sel&&!ro,copy:sel,paste:!ro,delete:sel&&!ro,all:!!el.value};
+  const card=el.closest('.phrase');
+  $('#ctxPhrase').style.display=card&&el.tagName==='TEXTAREA'?'block':'none';
+  if(card){const i=phrases.findIndex(p=>p.id==card.dataset.id);en.split=ctxSel[0]>0&&ctxSel[0]<el.value.length;en.join=i<phrases.length-1}
+  ctx.querySelectorAll('button').forEach(b=>b.disabled=!en[b.dataset.a]);
+  ctx.classList.add('on');
+  const w=ctx.offsetWidth,h=ctx.offsetHeight;
+  ctx.style.left=Math.min(e.clientX,innerWidth-w-6)+'px';ctx.style.top=Math.min(e.clientY,innerHeight-h-6)+'px';
+});
+function hideCtx(){ctx.classList.remove('on')}
+document.addEventListener('mousedown',e=>{if(!ctx.contains(e.target))hideCtx()});
+window.addEventListener('blur',hideCtx);document.addEventListener('scroll',hideCtx,true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideCtx();if($('#ovLic').classList.contains('on'))closeLic();
+  else if($('#ovAbout').classList.contains('on'))closeAbout();else $('#ovImport').classList.remove('on')}});
+ctx.addEventListener('mousedown',e=>e.preventDefault()); // не терять фокус и выделение
+ctx.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+  const el=ctxEl,a=b.dataset.a;hideCtx();if(!el)return;
+  el.focus();el.setSelectionRange(ctxSel[0],ctxSel[1]);
+  const selText=el.value.slice(ctxSel[0],ctxSel[1]);
+  if(a==='copy'||a==='cut'){const ok=await api.clipboard_set(selText);
+    if(!ok){el.setSelectionRange(ctxSel[0],ctxSel[1]);document.execCommand('copy')}
+    if(a==='cut'){el.focus();el.setSelectionRange(ctxSel[0],ctxSel[1]);document.execCommand('delete')}}
+  else if(a==='paste'){const t=await readClipboard();if(t==null)return toast('Буфер обмена недоступен — используйте Ctrl+V','err');
+    el.focus();el.setSelectionRange(ctxSel[0],ctxSel[1]);await insertInto(el,t)}
+  else if(a==='delete')document.execCommand('delete');
+  else if(a==='all')el.select();
+  else if(a==='undo')document.execCommand('undo');
+  else if(a==='redo')document.execCommand('redo');
+  else if(a==='split'||a==='join'){const card=el.closest('.phrase');const i=phrases.findIndex(p=>p.id==card.dataset.id);if(i<0)return;
+    if(a==='split'){const p=phrases[i],pos=ctxSel[0];
+      const n=newPhrase(p.text.slice(pos).trim());p.text=p.text.slice(0,pos).trim();phrases.splice(i+1,0,n)}
+    else{const p=phrases[i],n=phrases[i+1];p.text=(p.text.trim()+' '+n.text.trim()).trim();phrases.splice(i+1,1)}
+    renderList();saveSession()}
+});
+
+/* ---------- start */
+async function init(){
+  api=window.pywebview.api;
+  const st=await api.get_state();
+  S=Object.assign({},st.settings,{piper_ok:st.piper_ok});installed=st.installed;
+  $('#ver').textContent='v'+st.app_version;
+  $('#abVer').textContent='Версия '+st.app_version+' · оболочка для Piper TTS';$('#abAuthor').textContent=st.app_author;$('#abLic').textContent=st.app_license;
+  $('#pdot').className='dot '+(st.piper_ok?'ok':'bad');
+  $('#pstat').textContent=st.piper_ok?'Piper '+st.piper_version:'Piper не найден';
+  if(!st.piper_ok){$('#warnPiper').style.display='block';
+    $('#warnPiper').innerHTML='<b>Piper не загрузился.</b> Установите: <code>pip install piper-tts</code> в тот же Python, которым запускаете программу.<br><span class="muted tiny">'+esc(st.piper_error)+'</span>'}
+  $('#outDir').value=S.output_dir;$('#voicesDir').value=S.voices_dir;
+  $('#cNum').checked=S.numbering;$('#cLatin').checked=S.latin;$('#cMerge').checked=S.merge;
+  $('#fPause').style.display=S.merge?'block':'none';
+  applySliders();$('#fxEffect').value=S.fx_effect||'none';$('#fxPreset').value=S.fx_preset||'';fxVis();fillVoiceSelect();
+  phrases=(S.phrases||[]).map(p=>newPhrase(p.text,p.name));renderList();
+  if(!installed.length){$('nav button[data-page=voices]').click();toast('Скачайте хотя бы один голос, например ru_RU-irina-medium')}
+  if(!S.about_seen)openAbout();
+}
+window.addEventListener('pywebviewready',init);
+</script>
+</body>
+</html>

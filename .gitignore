@@ -1,0 +1,19 @@
+# --- сборка PyInstaller / Inno Setup ---
+build/
+dist/
+installer/
+*.spec
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- данные пользователя (создаются при работе программы) ---
+voices/
+output/
+cards/
+settings.json
+voices_catalog.json
+*.part
