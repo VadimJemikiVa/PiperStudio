@@ -22,7 +22,7 @@ import urllib.request
 import wave
 
 APP_NAME = "Piper Studio"
-APP_VERSION = "1.4"
+APP_VERSION = "1.5"
 APP_ID = "JemikiVa.PiperStudio"  # чтобы Windows не группировал окно с python.exe
 APP_AUTHOR = "JemikiVa"
 APP_LICENSE = "GPL-3.0-or-later"
@@ -197,6 +197,33 @@ def open_in_explorer(path):
         subprocess.Popen(["xdg-open", path])
 
 
+# ---------------------------------------------------------------- переводы сообщений
+# ключ: [ru, en, lv, de, fr]
+_LANG_IDX = {"ru": 0, "en": 1, "lv": 2, "de": 3, "fr": 4}
+_MSG = {
+    "no_catalog": ["Нет каталога: {e}", "No catalog: {e}", "Nav kataloga: {e}", "Kein Katalog: {e}", "Pas de catalogue : {e}"],
+    "no_license": ["Файл LICENSE не найден. Текст GPL-3.0: https://www.gnu.org/licenses/gpl-3.0.html",
+                   "LICENSE file not found. GPL-3.0 text: https://www.gnu.org/licenses/gpl-3.0.html",
+                   "LICENSE fails nav atrasts. GPL-3.0 teksts: https://www.gnu.org/licenses/gpl-3.0.html",
+                   "Datei LICENSE nicht gefunden. GPL-3.0-Text: https://www.gnu.org/licenses/gpl-3.0.html",
+                   "Fichier LICENSE introuvable. Texte GPL-3.0 : https://www.gnu.org/licenses/gpl-3.0.html"],
+    "ft_text": ["Текст (*.txt;*.md;*.csv)", "Text (*.txt;*.md;*.csv)", "Teksts (*.txt;*.md;*.csv)", "Text (*.txt;*.md;*.csv)", "Texte (*.txt;*.md;*.csv)"],
+    "ft_all": ["Все файлы (*.*)", "All files (*.*)", "Visi faili (*.*)", "Alle Dateien (*.*)", "Tous les fichiers (*.*)"],
+    "voice_not_in_catalog": ["Голос не найден в каталоге", "Voice not found in the catalog", "Balss nav atrasta katalogā", "Stimme nicht im Katalog gefunden", "Voix introuvable dans le catalogue"],
+    "already_dl": ["Уже скачивается", "Already downloading", "Jau tiek lejupielādēta", "Wird bereits heruntergeladen", "Téléchargement déjà en cours"],
+    "cancelled": ["Отменено", "Cancelled", "Atcelts", "Abgebrochen", "Annulé"],
+    "voice_missing": ["Голос «{k}» не найден в папке голосов", "Voice “{k}” not found in the voices folder", "Balss “{k}” nav atrasta balsu mapē", "Stimme „{k}“ nicht im Stimmenordner gefunden", "Voix « {k} » introuvable dans le dossier des voix"],
+    "no_piper": ["Piper не найден: {e}", "Piper not found: {e}", "Piper nav atrasts: {e}", "Piper nicht gefunden: {e}", "Piper introuvable : {e}"],
+    "empty": ["Пустая фраза", "Empty phrase", "Tukša frāze", "Leerer Satz", "Phrase vide"],
+    "busy": ["Озвучка уже идёт", "Synthesis is already running", "Ierunāšana jau notiek", "Vertonung läuft bereits", "Synthèse déjà en cours"],
+    "no_voice": ["Не выбран голос", "No voice selected", "Balss nav izvēlēta", "Keine Stimme ausgewählt", "Aucune voix choisie"],
+    "loading_voice": ["Загружаю голос…", "Loading voice…", "Ielādēju balsi…", "Stimme wird geladen…", "Chargement de la voix…"],
+    "progress": ["Озвучиваю {i} из {n}…", "Synthesizing {i} of {n}…", "Ierunāju {i} no {n}…", "Vertone {i} von {n}…", "Synthèse {i} sur {n}…"],
+}
+_FILES = {"ru": ("_список.txt", "_все_фразы.wav")}
+_FILES_LATIN = ("_list.txt", "_all_phrases.wav")
+
+
 # ---------------------------------------------------------------- settings
 DEFAULTS = {
     "voices_dir": "",
@@ -214,6 +241,7 @@ DEFAULTS = {
     "lang_filter": "ru_RU",
     "phrases": [],
     "about_seen": False,
+    "ui_lang": "",
     # эффекты голоса
     "fx_preset": "",
     "fx_pitch": 0.0,
@@ -245,6 +273,19 @@ class Api:
         self._cancel = False
 
     # ---------- служебное
+    def _t(self, key, **kw):
+        row = _MSG.get(key)
+        if not row:
+            return key
+        txt = row[_LANG_IDX.get(self._s.get("ui_lang") or "ru", 1)]
+        return txt.format(**kw) if kw else txt
+
+    def set_lang(self, lang):
+        if lang in _LANG_IDX:
+            self._s["ui_lang"] = lang
+            self._save_settings()
+        return True
+
     def _load_settings(self):
         try:
             with open(self._settings_file, encoding="utf-8") as f:
@@ -403,7 +444,7 @@ class Api:
                     data = json.load(f)
                 source = "встроенный список (старый)"
             except Exception as exc:
-                return {"ok": False, "error": f"Нет каталога: {net_err or exc}"}
+                return {"ok": False, "error": self._t("no_catalog", e=net_err or exc)}
 
         entries = []
         for key, v in data.items():
@@ -474,7 +515,7 @@ class Api:
             with open(res_path("LICENSE"), encoding="utf-8") as f:
                 return f.read()
         except Exception:
-            return "Файл LICENSE не найден. Текст GPL-3.0: https://www.gnu.org/licenses/gpl-3.0.html"
+            return self._t("no_license")
 
     def open_url(self, url):
         if not str(url).startswith(("https://", "http://")):
@@ -507,7 +548,7 @@ class Api:
             if ftype is None:
                 ftype = webview.OPEN_DIALOG
             res = self._window.create_file_dialog(
-                ftype, file_types=("Текст (*.txt;*.md;*.csv)", "Все файлы (*.*)"))
+                ftype, file_types=(self._t("ft_text"), self._t("ft_all")))
             if not res:
                 return None
             path = res[0] if isinstance(res, (list, tuple)) else res
@@ -519,9 +560,9 @@ class Api:
     def download_voice(self, key):
         e = self._catalog.get(key)
         if not e:
-            return {"ok": False, "error": "Голос не найден в каталоге"}
+            return {"ok": False, "error": self._t("voice_not_in_catalog")}
         if key in self._downloads:
-            return {"ok": False, "error": "Уже скачивается"}
+            return {"ok": False, "error": self._t("already_dl")}
         self._downloads.add(key)
         threading.Thread(target=self._download_worker, args=(e,), daemon=True).start()
         return {"ok": True}
@@ -548,7 +589,7 @@ class Api:
                         total += int(r.headers.get("Content-Length") or 0)
                     while True:
                         if key in self._cancel_dl:
-                            raise RuntimeError("Отменено")
+                            raise RuntimeError(self._t("cancelled"))
                         chunk = r.read(256 * 1024)
                         if not chunk:
                             break
@@ -586,7 +627,7 @@ class Api:
                 return self._voices[key]
             mp = os.path.join(self._s["voices_dir"], key + ".onnx")
             if not os.path.exists(mp):
-                raise FileNotFoundError(f"Голос «{key}» не найден в папке голосов")
+                raise FileNotFoundError(self._t("voice_missing", k=key))
             kwargs = {"config_path": mp + ".json"}
             if getattr(sys, "frozen", False):
                 esp = res_path("piper", "espeak-ng-data")
@@ -636,10 +677,10 @@ class Api:
     def preview(self, text, params):
         """Озвучить одну фразу во временный файл и вернуть её как data-URL."""
         if PiperVoice is None:
-            return {"ok": False, "error": "Piper не найден: " + str(PIPER_ERROR)}
+            return {"ok": False, "error": self._t("no_piper", e=PIPER_ERROR)}
         text = (text or "").strip()
         if not text:
-            return {"ok": False, "error": "Пустая фраза"}
+            return {"ok": False, "error": self._t("empty")}
         try:
             voice = self._get_voice(params.get("voice"))
             fd, tmp = tempfile.mkstemp(suffix=".wav")
@@ -661,11 +702,11 @@ class Api:
 
     def synthesize(self, job):
         if PiperVoice is None:
-            return {"ok": False, "error": "Piper не найден: " + str(PIPER_ERROR)}
+            return {"ok": False, "error": self._t("no_piper", e=PIPER_ERROR)}
         if self._busy:
-            return {"ok": False, "error": "Озвучка уже идёт"}
+            return {"ok": False, "error": self._t("busy")}
         if not job.get("voice"):
-            return {"ok": False, "error": "Не выбран голос"}
+            return {"ok": False, "error": self._t("no_voice")}
         self._busy = True
         self._cancel = False
         threading.Thread(target=self._synth_worker, args=(job,), daemon=True).start()
@@ -696,7 +737,7 @@ class Api:
         items = job.get("items") or []
         try:
             os.makedirs(out_dir, exist_ok=True)
-            self._emit("synth_status", text="Загружаю голос…")
+            self._emit("synth_status", text=self._t("loading_voice"))
             voice = self._get_voice(job["voice"])
             width = max(2, len(str(len(items))))
             used = set()
@@ -715,7 +756,7 @@ class Api:
                 used.add(name.lower())
                 path = os.path.join(out_dir, name + ".wav")
                 self._emit("item", id=it.get("id"), status="work")
-                self._emit("synth_status", text=f"Озвучиваю {i} из {len(items)}…")
+                self._emit("synth_status", text=self._t("progress", i=i, n=len(items)))
                 try:
                     self._synth_to_file(voice, text, path, job)
                     made.append((path, name, text))
@@ -729,12 +770,13 @@ class Api:
             merged = None
             if made:
                 latin = bool(job.get("latin"))
-                lst = os.path.join(out_dir, "_spisok.txt" if latin else "_список.txt")
+                names = _FILES_LATIN if latin else _FILES.get(self._s.get("ui_lang") or "ru", _FILES_LATIN)
+                lst = os.path.join(out_dir, names[0])
                 with open(lst, "w", encoding="utf-8") as f:
                     for _, name, text in made:
                         f.write(f"{name}.wav\t{text}\n")
                 if job.get("merge") and not self._cancel:
-                    merged = os.path.join(out_dir, "_all_phrases.wav" if latin else "_все_фразы.wav")
+                    merged = os.path.join(out_dir, names[1])
                     merge_wavs([m[0] for m in made], merged, int(job.get("pause_ms", 400)))
             self._emit("synth_done", ok=True, count=len(made), errors=errors,
                        cancelled=self._cancel, out_dir=out_dir, merged=merged)
@@ -796,7 +838,7 @@ def main():
     import webview
     set_app_id()
     api = Api()
-    title = f"{APP_NAME} — озвучка фраз"
+    title = APP_NAME
     # размер окна — по экрану, чтобы не вылезало за края
     width, height = 1180, 740
     try:

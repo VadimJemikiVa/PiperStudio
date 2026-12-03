@@ -3,7 +3,7 @@
 ; голоса и настройки рядом с exe, а в Program Files писать нельзя.
 
 #define MyAppName "Piper Studio"
-#define MyAppVersion "1.4"
+#define MyAppVersion "1.5"
 #define MyAppPublisher "JemikiVa"
 #define MyAppExeName "PiperStudio.exe"
 #define MyAppId "JemikiVa.PiperStudio"

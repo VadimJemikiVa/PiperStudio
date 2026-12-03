@@ -12,7 +12,7 @@
 ## Возможности
 
 **Голоса**
-- Каталог всех голосов Piper (40+ языков, в том числе русский, латышский, английский, немецкий…).
+- Каталог всех голосов Piper (около 190 голосов, 50+ языков, в том числе русский, латышский, английский, немецкий…).
 - Скачивание прямо из программы, с прогрессом и отменой; образец голоса перед скачиванием.
 - Перед скачиванием показывается карточка модели с её лицензией.
 
@@ -31,7 +31,8 @@
 - Готовые пресеты: учёный, великан, мультяшный, бурундук, робот, призрак, пещера, большой зал и др.
 
 **Удобство**
-- Тёмный интерфейс на русском, правка текста прямо в окне (контекстное меню мыши).
+- Интерфейс на 5 языках: русский, English, latviešu, Deutsch, français (переключатель в шапке, при первом запуске — по языку Windows).
+- Тёмная тема, правка текста прямо в окне (контекстное меню мыши).
 - Список фраз и настройки сохраняются между запусками.
 
 ## Установка
@@ -78,6 +79,7 @@ build.bat
 | `app.py` | программа: окно, синтез, скачивание голосов |
 | `effects.py` | эффекты голоса (numpy) |
 | `web/index.html` | интерфейс |
+| `web/i18n.js` | переводы интерфейса (добавить язык — дописать столбец) |
 | `voices.json` | запасной каталог голосов на случай работы без интернета |
 | `installer.iss` | сценарий установщика Inno Setup |
 
@@ -109,11 +111,11 @@ ONNX Runtime (MIT), pywebview (BSD-3-Clause), NumPy (BSD-3-Clause).
 **Piper Studio** is a free offline text-to-speech app for Windows, built on [Piper](https://github.com/OHF-Voice/piper1-gpl).
 Paste a list of phrases and get a separate WAV file for each one. Useful for game dialogue, videos and presentations.
 
-- Browse and download any Piper voice (40+ languages) right from the app, with a sample and license card.
+- Browse and download any Piper voice (~190 voices, 50+ languages) right from the app, with a sample and license card.
 - Split pasted text into phrases by lines, blank lines, a separator or sentences.
 - Name output files yourself: `file_name | text`, a list of names, a file or two columns pasted from Excel.
 - Speed, expressiveness and volume controls; voice effects (pitch, radio, phone, robot, megaphone, reverb, echo) with character presets.
-- The interface is in Russian.
+- Interface in 5 languages: English, Russian, Latvian, German, French (switch in the header; picked from the Windows language on first start).
 
 **Install:** download `PiperStudio_Setup.exe` from [Releases](../../releases).
 **From source:** `pip install piper-tts pywebview`, then `python app.py`.

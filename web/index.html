@@ -65,6 +65,7 @@ label.chk input{accent-color:var(--acc);width:16px;height:16px}
 .work{flex:1;display:flex;flex-direction:column;min-width:0}
 .toolbar{display:flex;gap:8px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
 .toolbar .sp{flex:1}
+.toolbar .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .list{flex:1;overflow:auto;padding:16px 20px 40px}
 .empty{margin:60px auto;max-width:520px;text-align:center;color:var(--muted)}
 .empty .big{font-size:44px;opacity:.5}
@@ -171,7 +172,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .imptools .sp{flex:1}
 .impsplit{display:grid;grid-template-columns:1.3fr .65fr 1fr;gap:12px}
 .impsplit textarea{min-height:300px;width:100%}
-.impsplit .colh{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.impsplit .colh{min-height:28px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 #impNames{font-family:Consolas,monospace;font-size:13px;white-space:pre;overflow-x:auto}
 .preview .pi .fn.auto{color:var(--dim)}
 .mismatch{color:var(--err)}
@@ -211,7 +212,8 @@ a.lnk:hover{text-decoration:underline}
     <button data-page="voices">Голоса <span class="cnt" id="cntVoices">0</span></button>
   </nav>
   <div class="status"><span class="dot" id="pdot"></span><span id="pstat">Запуск…</span>
-    <button class="btn sm ghost" id="bAbout" style="margin-left:10px">ⓘ О программе</button></div>
+    <select id="uiLang" title="Язык интерфейса" style="margin-left:10px;padding:4px 8px;font-size:12px"></select>
+    <button class="btn sm ghost" id="bAbout">ⓘ О программе</button></div>
 </header>
 
 <main>
@@ -388,13 +390,7 @@ a.lnk:hover{text-decoration:underline}
     <header><h3 id="licTitle">Лицензия голоса</h3><button class="ibtn" id="xLic">✕</button></header>
     <div class="body">
       <div class="lic-sum" id="licSum"></div>
-      <div class="note">
-        <b>Голоса — отдельные работы со своими лицензиями.</b> Каждая модель обучена на чужом наборе записей (датасете),
-        и условия использования задаёт автор этого датасета: у одних голосов разрешено почти всё (CC0, CC BY, MIT),
-        у других — <b>только некоммерческое использование</b> (например, CC BY-NC) или обязательно указание автора.
-        Лицензия Piper Studio на голоса <b>не распространяется</b> и никаких прав на них не даёт.
-        Особенно внимательно проверьте условия, если озвучка пойдёт в игру, видео или другой публикуемый/платный проект.
-      </div>
+      <div class="note" data-i18n-html="lic_note"></div>
       <div class="tiny muted">Карточка модели (MODEL_CARD):</div>
       <pre class="lic-card" id="licCard">Загрузка…</pre>
       <div class="tiny"><a class="lnk" id="licPage">Открыть страницу голоса на HuggingFace ↗</a></div>
@@ -419,12 +415,7 @@ a.lnk:hover{text-decoration:underline}
         <span>Автор</span><span id="abAuthor"></span>
         <span>Лицензия программы</span><span><b id="abLic"></b> — <a class="lnk" id="abShowLic">полный текст</a></span>
       </div>
-      <div class="note">
-        Piper Studio — <b>свободная программа</b>: её можно бесплатно использовать, копировать, распространять и изменять
-        на условиях GNU GPL версии 3 или (по вашему выбору) любой более поздней. Если вы распространяете изменённую
-        версию, она тоже должна идти под GPL и с исходным кодом. Программа предоставляется <b>«как есть», без каких-либо гарантий</b>.
-        <br>Лицензия выбрана GPL, потому что программа включает движок Piper (пакет piper-tts), который сам распространяется под GPL-3.0.
-      </div>
+      <div class="note" data-i18n-html="about_note"></div>
       <table class="comp">
         <tr><td>Piper TTS (piper-tts, OHF-Voice/piper1-gpl)</td><td>GPL-3.0-or-later</td></tr>
         <tr><td>Piper 1.2 (rhasspy/piper, старая версия)</td><td>MIT</td></tr>
@@ -432,10 +423,7 @@ a.lnk:hover{text-decoration:underline}
         <tr><td>ONNX Runtime</td><td>MIT</td></tr>
         <tr><td>pywebview</td><td>BSD-3-Clause</td></tr>
       </table>
-      <div class="lic-sum"><b>⚠ Лицензии голосов — отдельная тема.</b> Голосовые модели не входят в программу, а скачиваются
-        отдельно, и у каждой своя лицензия (некоторые — только для некоммерческого использования).
-        Перед скачиванием программа показывает карточку модели с лицензией — ознакомьтесь с ней.
-        Карточка сохраняется рядом с голосом (<code>*.MODEL_CARD.md</code>), её можно открыть кнопкой «§» на вкладке «Голоса».</div>
+      <div class="lic-sum" data-i18n-html="about_voices"></div>
       <pre class="lic-card" id="abLicText" style="display:none;max-height:300px"></pre>
     </div>
     <div class="foot"><span style="margin-right:auto" class="tiny muted">Голоса: huggingface.co/rhasspy/piper-voices</span>
@@ -462,10 +450,11 @@ a.lnk:hover{text-decoration:underline}
 
 <div id="toasts"></div>
 
+<script src="i18n.js"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmtMB=b=>b? (b/1048576).toFixed(b>10485760?0:1)+' МБ' : '—';
+const fmtMB=b=>b? (b/1048576).toFixed(b>10485760?0:1)+t(' МБ') : '—';
 let api=null, S={}, installed=[], catalog=[], phrases=[], dl={}, busy=false, uid=1, player=new Audio(), playingBtn=null;
 
 function toast(msg,kind=''){const t=document.createElement('div');t.className='toast '+kind;t.textContent=msg;
@@ -480,11 +469,11 @@ $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classLi
 function play(src,btn){
   if(playingBtn){playingBtn.textContent=playingBtn.dataset.icon||'▶';}
   if(playingBtn===btn&&!player.paused){player.pause();playingBtn=null;return}
-  player.src=src;player.play().catch(()=>toast('Не удалось воспроизвести','err'));
+  player.src=src;player.play().catch(()=>toast(t('Не удалось воспроизвести'),'err'));
   playingBtn=btn; if(btn){btn.dataset.icon=btn.dataset.icon||btn.textContent;btn.textContent='■'}
 }
 player.onended=()=>{if(playingBtn){playingBtn.textContent=playingBtn.dataset.icon||'▶';playingBtn=null}};
-player.onerror=()=>{if(playingBtn){playingBtn.textContent=playingBtn.dataset.icon||'▶';playingBtn=null;toast('Образец недоступен (нужен интернет)','err')}};
+player.onerror=()=>{if(playingBtn){playingBtn.textContent=playingBtn.dataset.icon||'▶';playingBtn=null;toast(t('Образец недоступен (нужен интернет)'),'err')}};
 
 /* ---------- phrases */
 function newPhrase(text='',name=''){return{id:uid++,text,name,status:'',path:'',dur:0,file:''}}
@@ -495,24 +484,22 @@ function renderList(){
   $('#cntPhr').textContent=phrases.length;
   updateGo();
   const L=$('#list');
-  if(!phrases.length){L.innerHTML=`<div class="empty"><div class="big">🎙</div><h3>Список фраз пуст</h3>
-    Нажмите <b>«Вставить текст»</b>, чтобы вставить сразу много фраз и разбить их — по строкам, пустым строкам, разделителю или предложениям.<br><br>
-    Каждая фраза озвучится в <b>отдельный WAV-файл</b>.</div>`;return}
+  if(!phrases.length){L.innerHTML=`<div class="empty">${t('empty_list')}</div>`;return}
   L.innerHTML='';
   phrases.forEach((p,i)=>{
     const d=document.createElement('div');d.className='phrase '+(p.status||'');d.dataset.id=p.id;
     d.innerHTML=`<div class="num">${String(i+1).padStart(2,'0')}</div>
-      <div><textarea rows="1" placeholder="Текст фразы…">${esc(p.text)}</textarea>
-        <div class="meta"><input type="text" class="nm" placeholder="имя файла (авто)" value="${esc(p.name)}">
-          <span class="chars">${p.text.length} симв.</span><span class="st">${pill(p)}</span></div></div>
+      <div><textarea rows="1" placeholder="${t('Текст фразы…')}">${esc(p.text)}</textarea>
+        <div class="meta"><input type="text" class="nm" placeholder="${t('имя файла (авто)')}" value="${esc(p.name)}">
+          <span class="chars">${t('{n} симв.',{n:p.text.length})}</span><span class="st">${pill(p)}</span></div></div>
       <div class="side-btns">
-        <button class="ibtn play pv" title="Прослушать (Ctrl+Enter)">▶</button>
-        <button class="ibtn up" title="Выше">↑</button><button class="ibtn dn" title="Ниже">↓</button>
-        <button class="ibtn del" title="Удалить">✕</button></div>`;
+        <button class="ibtn play pv" title="${t('Прослушать (Ctrl+Enter)')}">▶</button>
+        <button class="ibtn up" title="${t('Выше')}">↑</button><button class="ibtn dn" title="${t('Ниже')}">↓</button>
+        <button class="ibtn del" title="${t('Удалить')}">✕</button></div>`;
     const ta=d.querySelector('textarea');
     const fit=()=>{ta.style.height='auto';ta.style.height=Math.max(40,ta.scrollHeight+2)+'px'};
     setTimeout(fit);
-    ta.oninput=()=>{p.text=ta.value;d.querySelector('.chars').textContent=p.text.length+' симв.';fit();saveSession()};
+    ta.oninput=()=>{p.text=ta.value;d.querySelector('.chars').textContent=t('{n} симв.',{n:p.text.length});fit();saveSession()};
     ta.onkeydown=e=>{if(e.key==='Enter'&&e.ctrlKey){e.preventDefault();previewPhrase(p,d.querySelector('.pv'))}};
     d.querySelector('.nm').oninput=e=>{p.name=e.target.value;saveSession()};
     d.querySelector('.pv').onclick=e=>previewPhrase(p,e.currentTarget);
@@ -524,9 +511,9 @@ function renderList(){
   });
 }
 function pill(p){
-  if(p.status==='work')return`<span class="pill work"><span class="spin"></span> озвучка</span>`;
-  if(p.status==='done')return`<span class="pill done">✓ ${esc(p.file)} · ${p.dur.toFixed(1)} с</span> <button class="ibtn play fileplay" title="Прослушать файл">♫</button>`;
-  if(p.status==='error')return`<span class="pill error" title="${esc(p.err)}">ошибка</span>`;
+  if(p.status==='work')return`<span class="pill work"><span class="spin"></span> ${t('озвучка')}</span>`;
+  if(p.status==='done')return`<span class="pill done">✓ ${esc(p.file)} · ${p.dur.toFixed(1)}${t(' с')}</span> <button class="ibtn play fileplay" title="${t('Прослушать файл')}">♫</button>`;
+  if(p.status==='error')return`<span class="pill error" title="${esc(p.err)}">${t('ошибка')}</span>`;
   return'';
 }
 function updateCard(p){
@@ -536,15 +523,15 @@ function updateCard(p){
   if(p.status==='work') d.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function move(i,dir){const j=i+dir;if(j<0||j>=phrases.length)return;[phrases[i],phrases[j]]=[phrases[j],phrases[i]];renderList();saveSession()}
-async function playFile(p,btn){const a=await api.get_audio(p.path);if(a)play(a,btn);else toast('Файл не найден','err')}
+async function playFile(p,btn){const a=await api.get_audio(p.path);if(a)play(a,btn);else toast(t('Файл не найден'),'err')}
 
 function params(){return{voice:$('#sVoice').value,speaker:$('#sSpk').value,speed:+$('#rSpeed').value,
   noise_scale:+$('#rNoise').value,noise_w:+$('#rNoiseW').value,volume:+$('#rVol').value,
   fx_pitch:+$('#rPitch').value,fx_effect:$('#fxEffect').value,fx_amount:+$('#rAmt').value,fx_reverb:+$('#rRev').value,
   fx_room:+$('#rRoom').value,fx_echo:+$('#rEcho').value,fx_echo_ms:+$('#rEchoMs').value}}
 async function previewPhrase(p,btn){
-  if(!p.text.trim())return toast('Пустая фраза');
-  if(!$('#sVoice').value)return toast('Сначала скачайте и выберите голос','err');
+  if(!p.text.trim())return toast(t('Пустая фраза'));
+  if(!$('#sVoice').value)return toast(t('Сначала скачайте и выберите голос'),'err');
   if(playingBtn===btn&&!player.paused){player.pause();btn.textContent='▶';playingBtn=null;return}
   btn.innerHTML='<span class="spin"></span>';
   const r=await api.preview(p.text,params());
@@ -576,9 +563,10 @@ let prevT=null;
 function updImpCount(){clearTimeout(prevT);prevT=setTimeout(()=>{
   const ps=splitText($('#impText').value);
   const nl=parseNames($('#impNames').value);while(nl.length&&!nl[nl.length-1])nl.pop();
-  $('#impCount').innerHTML='Фраз: <b>'+ps.length+'</b>'+(nl.length?` · имён в списке: <b class="${nl.length!==ps.length?'mismatch':''}">${nl.length}</b>`+(nl.length!==ps.length?' <span class="mismatch">(не совпадает)</span>':''):'');
-  $('#impPrev').innerHTML=ps.length?ps.slice(0,500).map((p,i)=>`<div class="pi"><b>${i+1}</b><div>${p.name?`<span class="fn">${esc(p.name)}.wav</span>`:'<span class="fn auto">авто</span>'} ${esc(p.text)}</div></div>`).join('')
-    :'<div class="ph">Здесь будет видно, как текст разобьётся на фразы.</div>'},120)}
+  const mm=nl.length!==ps.length;
+  $('#impCount').innerHTML=t('Фраз: {n}',{n:'<b>'+ps.length+'</b>'})+(nl.length?t(' · имён в списке: {n}',{n:`<b class="${mm?'mismatch':''}">${nl.length}</b>`})+(mm?` <span class="mismatch">${t(' (не совпадает)')}</span>`:''):'');
+  $('#impPrev').innerHTML=ps.length?ps.slice(0,500).map((p,i)=>`<div class="pi"><b>${i+1}</b><div>${p.name?`<span class="fn">${esc(p.name)}.wav</span>`:`<span class="fn auto">${t('авто')}</span>`} ${esc(p.text)}</div></div>`).join('')
+    :`<div class="ph">${t('Здесь будет видно, как текст разобьётся на фразы.')}</div>`},120)}
 async function insertInto(el,text){
   el.focus();
   if(!document.execCommand('insertText',false,text)){ // запасной вариант
@@ -589,33 +577,33 @@ async function readClipboard(){
   if(t==null){try{t=await navigator.clipboard.readText()}catch(e){t=null}}
   return t;
 }
-$('#impPaste').onclick=async()=>{const t=await readClipboard();if(t==null)return toast('Буфер обмена недоступен — используйте Ctrl+V','err');
-  if(!t)return toast('Буфер обмена пуст');const ta=$('#impText');
+$('#impPaste').onclick=async()=>{const txt=await readClipboard();if(txt==null)return toast(t('Буфер обмена недоступен — используйте Ctrl+V'),'err');
+  if(!txt)return toast(t('Буфер обмена пуст'));const ta=$('#impText');
   if(ta.value&&!/\n$/.test(ta.value)){ta.selectionStart=ta.selectionEnd=ta.value.length}
-  await insertInto(ta,t)};
+  await insertInto(ta,txt)};
 $('#impFile').onclick=async()=>{const r=await api.open_text_file();if(!r)return;if(!r.ok)return toast(r.error,'err');
-  const ta=$('#impText');ta.focus();ta.select();await insertInto(ta,r.text);toast('Загружен файл: '+r.name,'ok')};
+  const ta=$('#impText');ta.focus();ta.select();await insertInto(ta,r.text);toast(t('Загружен файл: {f}',{f:r.name}),'ok')};
 $('#impClr').onclick=()=>{const ta=$('#impText');ta.focus();ta.select();document.execCommand('delete');updImpCount()};
 $$('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#modes button').forEach(x=>x.classList.toggle('on',x===b));
   $('#sepRow').style.display=mode==='sep'?'flex':'none';updImpCount()});
 $('#impText').oninput=updImpCount;$('#sepInput').oninput=updImpCount;$('#impNameSep').onchange=updImpCount;$('#impNames').oninput=updImpCount;
 $('#impNamesFile').onclick=async()=>{const r=await api.open_text_file();if(!r)return;if(!r.ok)return toast(r.error,'err');
-  const ta=$('#impNames');ta.focus();ta.select();await insertInto(ta,r.text.replace(/\r/g,'').trim());updImpCount();toast('Имена загружены: '+r.name,'ok')};
-$('#bNames').onclick=async()=>{if(!phrases.length)return toast('Сначала добавьте фразы');
+  const ta=$('#impNames');ta.focus();ta.select();await insertInto(ta,r.text.replace(/\r/g,'').trim());updImpCount();toast(t('Имена загружены: {f}',{f:r.name}),'ok')};
+$('#bNames').onclick=async()=>{if(!phrases.length)return toast(t('Сначала добавьте фразы'));
   const r=await api.open_text_file();if(!r)return;if(!r.ok)return toast(r.error,'err');
   const nl=parseNames(r.text);while(nl.length&&!nl[nl.length-1])nl.pop();
   let n=0;phrases.forEach((p,i)=>{if(nl[i]){p.name=nl[i];n++}});renderList();saveSession();
-  toast(`Имена заданы: ${n} из ${phrases.length}`+(nl.length!==phrases.length?` (в файле ${nl.length} строк — проверьте порядок)`:''),nl.length!==phrases.length?'err':'ok')};
+  toast(t('Имена заданы: {n} из {m}',{n,m:phrases.length})+(nl.length!==phrases.length?t(' (в файле {k} строк — проверьте порядок)',{k:nl.length}):''),nl.length!==phrases.length?'err':'ok')};
 $('#bImport').onclick=()=>{$('#ovImport').classList.add('on');$('#impText').focus();updImpCount()};
 $('#xImport').onclick=()=>$('#ovImport').classList.remove('on');
-function doImport(replace){const add=splitText($('#impText').value);if(!add.length)return toast('Нет фраз');
+function doImport(replace){const add=splitText($('#impText').value);if(!add.length)return toast(t('Нет фраз'));
   phrases=replace?add:phrases.concat(add);$('#impText').value='';$('#impNames').value='';$('#ovImport').classList.remove('on');
-  renderList();saveSession();toast('Добавлено фраз: '+add.length,'ok')}
+  renderList();saveSession();toast(t('Добавлено фраз: {n}',{n:add.length}),'ok')}
 $('#impAppend').onclick=()=>doImport(false);$('#impReplace').onclick=()=>doImport(true);
 $('#bAdd').onclick=()=>{phrases.push(newPhrase());renderList();saveSession();
   const tas=$$('#list textarea');tas[tas.length-1].focus()};
 $('#bClear').onclick=()=>{if(phrases.length&&confirmClear()){phrases=[];renderList();saveSession()}};
-let clearArm=0;function confirmClear(){if(Date.now()-clearArm<2500)return true;clearArm=Date.now();toast('Нажмите ещё раз, чтобы очистить');return false}
+let clearArm=0;function confirmClear(){if(Date.now()-clearArm<2500)return true;clearArm=Date.now();toast(t('Нажмите ещё раз, чтобы очистить'));return false}
 
 /* ---------- side settings */
 function fillVoiceSelect(){
@@ -638,10 +626,10 @@ function onVoiceChange(save=true){
 $('#sVoice').onchange=()=>onVoiceChange(true);
 $('#sSpk').onchange=()=>{S.speaker=$('#sSpk').value;api.set_settings({speaker:S.speaker})};
 const sliders=[['rSpeed','vSpeed','speed',v=>'×'+(+v).toFixed(2)],['rNoise','vNoise','noise_scale',v=>(+v).toFixed(2)],
-  ['rNoiseW','vNoiseW','noise_w',v=>(+v).toFixed(2)],['rVol','vVol','volume',v=>Math.round(v*100)+'%'],['rPause','vPause','pause_ms',v=>v+' мс'],
-  ['rPitch','vPitch','fx_pitch',v=>(v>0?'+':'')+(+v)+' полут.'],['rAmt','vAmt','fx_amount',v=>v+'%'],
-  ['rRev','vRev','fx_reverb',v=>v>0?v+'%':'выкл'],['rRoom','vRoom','fx_room',v=>v<34?'комната':v<67?'зал':'огромный'],
-  ['rEcho','vEcho','fx_echo',v=>v>0?v+'%':'выкл'],['rEchoMs','vEchoMs','fx_echo_ms',v=>v+' мс']];
+  ['rNoiseW','vNoiseW','noise_w',v=>(+v).toFixed(2)],['rVol','vVol','volume',v=>Math.round(v*100)+'%'],['rPause','vPause','pause_ms',v=>v+t(' мс')],
+  ['rPitch','vPitch','fx_pitch',v=>(v>0?'+':'')+(+v)+t(' полут.')],['rAmt','vAmt','fx_amount',v=>v+'%'],
+  ['rRev','vRev','fx_reverb',v=>v>0?v+'%':t('выкл')],['rRoom','vRoom','fx_room',v=>t(v<34?'комната':v<67?'зал':'огромный')],
+  ['rEcho','vEcho','fx_echo',v=>v>0?v+'%':t('выкл')],['rEchoMs','vEchoMs','fx_echo_ms',v=>v+t(' мс')]];
 sliders.forEach(([r,l,k,f])=>{$('#'+r).oninput=e=>{$('#'+l).textContent=f(e.target.value);S[k]=+e.target.value;
   clearTimeout(window['t'+k]);window['t'+k]=setTimeout(()=>api.set_settings({[k]:S[k]}),400);
   if(k.startsWith('fx_')&&!applyingPreset){$('#fxPreset').value='';S.fx_preset='';api.set_settings({fx_preset:''});fxVis()}}});
@@ -684,7 +672,7 @@ $('#bOpenOut').onclick=()=>api.open_folder('output_dir');$('#bOpenV').onclick=()
 
 /* ---------- synth */
 function updateGo(){const n=phrases.filter(p=>p.text.trim()).length;
-  $('#bGo').textContent=busy?'Идёт озвучка…':`▶ Озвучить все (${n})`;
+  $('#bGo').textContent=busy?t('Идёт озвучка…'):t('▶ Озвучить все ({n})',{n});
   $('#bGo').disabled=busy||!n||!$('#sVoice').value||!S.piper_ok}
 $('#bGo').onclick=async()=>{
   phrases.forEach(p=>{p.status='';p.path=''});renderList();
@@ -693,38 +681,39 @@ $('#bGo').onclick=async()=>{
   const r=await api.synthesize(job);if(!r.ok)return toast(r.error,'err');
   busy=true;updateGo();$('#bStop').style.display='inline';$('#bar').style.width='0';
 };
-$('#bStop').onclick=e=>{e.preventDefault();api.cancel();$('#gstat').textContent='Останавливаю…'};
+$('#bStop').onclick=e=>{e.preventDefault();api.cancel();setStat(()=>t('Останавливаю…'))};
+let statFn=()=>t('Готово к работе');
+function setStat(fn){statFn=fn;$('#gstat').innerHTML=fn();const a=$('#openRes');if(a&&statFn.dir)a.onclick=ev=>{ev.preventDefault();api.open_folder(statFn.dir)}}
 
 /* ---------- события из Python */
 window.onPy=e=>{
   if(e.type==='item'){const p=phrases.find(x=>x.id===e.id);if(!p)return;
     p.status=e.status==='skip'?'':e.status;p.path=e.path||'';p.file=e.file||'';p.dur=e.dur||0;p.err=e.error||'';updateCard(p)}
   else if(e.type==='progress'){$('#bar').style.width=(e.done/e.total*100)+'%'}
-  else if(e.type==='synth_status'){$('#gstat').textContent=e.text}
+  else if(e.type==='synth_status'){setStat(()=>esc(e.text))}
   else if(e.type==='synth_done'){busy=false;updateGo();$('#bStop').style.display='none';
-    if(!e.ok){$('#gstat').textContent='Ошибка';toast(e.error,'err');return}
+    if(!e.ok){setStat(()=>t('Ошибка'));toast(e.error,'err');return}
     $('#bar').style.width='100%';
-    $('#gstat').innerHTML=`${e.cancelled?'Остановлено':'Готово'}: ${e.count} файл(ов)${e.errors?', ошибок: '+e.errors:''} · <a href="#" id="openRes" style="color:var(--acc)">открыть папку</a>`;
-    $('#openRes').onclick=ev=>{ev.preventDefault();api.open_folder(e.out_dir)};
-    toast(`Озвучено файлов: ${e.count}${e.merged?' + общий файл':''}`,'ok')}
+    const fn=()=>`${t(e.cancelled?'Остановлено':'Готово')}: ${t('{n} файл(ов)',{n:e.count})}${e.errors?t(', ошибок: ')+e.errors:''} · <a href="#" id="openRes" style="color:var(--acc)">${t('открыть папку')}</a>`;
+    fn.dir=e.out_dir;setStat(fn);
+    toast(t('Озвучено файлов: {n}',{n:e.count})+(e.merged?t(' + общий файл'):''),'ok')}
   else if(e.type==='dl_progress'){dl[e.key]={done:e.done,total:e.total};updVCard(e.key)}
   else if(e.type==='dl_done'){delete dl[e.key];
     if(e.ok){installed=e.installed;fillVoiceSelect();if(!$('#sVoice').value||installed.length===1){$('#sVoice').value=e.key;onVoiceChange(true)}
-      toast('Голос установлен: '+e.key,'ok')}
-    else toast('Не скачалось: '+e.error,'err');
+      toast(t('Голос установлен: {k}',{k:e.key}),'ok')}
+    else toast(t('Не скачалось: {e}',{e:e.error}),'err');
     renderVoices()}
 };
 
 /* ---------- voices catalog */
 async function loadCatalog(force){
-  $('#vgrid').innerHTML='<div class="empty"><span class="spin"></span> Загружаю каталог…</div>';
+  $('#vgrid').innerHTML=`<div class="empty"><span class="spin"></span> ${t('Загружаю каталог…')}</div>`;
   const r=await api.load_catalog(force);
   if(!r.ok){$('#vgrid').innerHTML=`<div class="empty">${esc(r.error)}</div>`;return}
-  catalog=r.voices;
-  $('#catSrc').textContent=`${catalog.length} голосов · источник: ${r.source}`+(r.net_error&&r.source!=='интернет'?' (нет сети)':'');
+  catalog=r.voices;catSource=r;updCatSrc();
   const langs={};catalog.forEach(v=>langs[v.code]=langs[v.code]||`${v.lang_native||v.lang_en} (${v.code})`);
   const sel=$('#vLang'),cur=sel.value||S.lang_filter||'';
-  sel.innerHTML='<option value="">Все языки</option>'+Object.keys(langs).sort((a,b)=>langs[a].localeCompare(langs[b]))
+  sel.innerHTML=`<option value="">${t('Все языки')}</option>`+Object.keys(langs).sort((a,b)=>langs[a].localeCompare(langs[b]))
     .map(c=>`<option value="${c}">${esc(langs[c])}</option>`).join('');
   sel.value=langs[cur]?cur:'';
   renderVoices();
@@ -736,22 +725,22 @@ function renderVoices(){
   const list=catalog.filter(v=>(!lang||v.code===lang)&&(!qual||v.quality===qual)&&(!only||inst.has(v.key))&&
     (!q||(v.key+' '+v.lang_en+' '+v.lang_native+' '+v.country).toLowerCase().includes(q)));
   const G=$('#vgrid');
-  if(!list.length){G.innerHTML='<div class="empty">Ничего не найдено</div>';return}
+  if(!list.length){G.innerHTML=`<div class="empty">${t('Ничего не найдено')}</div>`;return}
   G.innerHTML=list.map(v=>`<div class="vcard ${inst.has(v.key)?'inst':''}" data-key="${esc(v.key)}">
     <div class="vtop"><div><div class="vname">${esc(v.name.replace(/_/g,' '))}</div>
       <div class="vlang">${esc(v.lang_native)} · ${esc(v.country)}</div></div><span class="code">${esc(v.code)}</span></div>
     <div class="tags"><span class="tag q-${v.quality}">${v.quality}</span><span class="tag">${fmtMB(v.size)}</span>
-      ${v.speakers>1?`<span class="tag">дикторов: ${v.speakers}</span>`:''}</div>
+      ${v.speakers>1?`<span class="tag">${t('дикторов: {n}',{n:v.speakers})}</span>`:''}</div>
     <div class="vact">${vActions(v,inst.has(v.key))}</div></div>`).join('');
   G.querySelectorAll('.vcard').forEach(bindVCard);
 }
 function vActions(v,isInst){
-  const sample=`<button class="ibtn play smp" title="Послушать образец (онлайн)">▶</button>`;
+  const sample=`<button class="ibtn play smp" title="${t('Послушать образец (онлайн)')}">▶</button>`;
   if(dl[v.key]){const p=dl[v.key].total?dl[v.key].done/dl[v.key].total*100:0;
-    return `${sample}<div class="dlbar"><i style="width:${p}%"></i><span>${p.toFixed(0)}% · ${fmtMB(dl[v.key].done)}</span></div><button class="ibtn cdl" title="Отмена">✕</button>`}
-  const lic=`<button class="ibtn lic" title="Лицензия голоса">§</button>`;
-  if(isInst)return `${sample}${lic}<span class="okmark grow">✓ Установлен</span><button class="btn sm use">Выбрать</button><button class="btn sm ghost danger rm">Удалить</button>`;
-  return `${sample}${lic}<span class="grow"></span><button class="btn sm pri get">⇣ Скачать…</button>`;
+    return `${sample}<div class="dlbar"><i style="width:${p}%"></i><span>${p.toFixed(0)}% · ${fmtMB(dl[v.key].done)}</span></div><button class="ibtn cdl" title="${t('Отмена')}">✕</button>`}
+  const lic=`<button class="ibtn lic" title="${t('Лицензия голоса')}">§</button>`;
+  if(isInst)return `${sample}${lic}<span class="okmark grow">${t('✓ Установлен')}</span><button class="btn sm use">${t('Выбрать')}</button><button class="btn sm ghost danger rm">${t('Удалить')}</button>`;
+  return `${sample}${lic}<span class="grow"></span><button class="btn sm pri get">${t('⇣ Скачать…')}</button>`;
 }
 function bindVCard(c){const key=c.dataset.key,v=catalog.find(x=>x.key===key);
   const q=s=>c.querySelector(s);
@@ -759,11 +748,11 @@ function bindVCard(c){const key=c.dataset.key,v=catalog.find(x=>x.key===key);
   if(q('.get'))q('.get').onclick=()=>openLicense(v,true);
   if(q('.lic'))q('.lic').onclick=()=>openLicense(v,false);
   if(q('.cdl'))q('.cdl').onclick=()=>api.cancel_download(key);
-  if(q('.use'))q('.use').onclick=()=>{$('#sVoice').value=key;onVoiceChange(true);$('nav button[data-page=synth]').click();toast('Голос выбран: '+key,'ok')};
+  if(q('.use'))q('.use').onclick=()=>{$('#sVoice').value=key;onVoiceChange(true);$('nav button[data-page=synth]').click();toast(t('Голос выбран: {k}',{k:key}),'ok')};
   if(q('.rm'))q('.rm').onclick=async e=>{const b=e.currentTarget;
-    if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Точно?';setTimeout(()=>{b.dataset.arm='';b.textContent='Удалить'},2500);return}
+    if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=t('Точно?');setTimeout(()=>{b.dataset.arm='';b.textContent=t('Удалить')},2500);return}
     const r=await api.delete_voice(key);installed=r.installed;fillVoiceSelect();renderVoices();
-    r.ok?toast('Удалён: '+key):toast(r.error,'err')};
+    r.ok?toast(t('Удалён: {k}',{k:key})):toast(r.error,'err')};
 }
 function updVCard(key){const c=document.querySelector(`.vcard[data-key="${CSS.escape(key)}"]`);if(!c)return;
   const v=catalog.find(x=>x.key===key);c.querySelector('.vact').innerHTML=vActions(v,installed.some(i=>i.key===key));bindVCard(c)}
@@ -775,11 +764,11 @@ $('#bRefresh').onclick=()=>loadCatalog(true);
 let licVoice=null;
 async function openLicense(v,forDownload){
   licVoice=v;
-  $('#licTitle').textContent='Лицензия голоса — '+v.key;
+  $('#licTitle').textContent=t('Лицензия голоса — {k}',{k:v.key});
   $('#licAgree').checked=false;$('#licGo').disabled=true;
   $('#licAgreeRow').style.display=forDownload?'flex':'none';$('#licGo').style.display=forDownload?'inline-flex':'none';
-  $('#licCancel').textContent=forDownload?'Отмена':'Закрыть';
-  $('#licSum').innerHTML='<span class="spin"></span> Загружаю карточку модели…';$('#licCard').textContent='…';
+  $('#licCancel').textContent=t(forDownload?'Отмена':'Закрыть');
+  $('#licSum').innerHTML=`<span class="spin"></span> ${t('Загружаю карточку модели…')}`;$('#licCard').textContent='…';
   $('#ovLic').classList.add('on');
   const r=await api.get_model_card(v.key);
   if(licVoice!==v)return;
@@ -787,11 +776,11 @@ async function openLicense(v,forDownload){
   if(r.ok){
     $('#licCard').textContent=r.text;
     $('#licSum').innerHTML=r.licenses.length
-      ?'<b>Указанная лицензия:</b><ul>'+r.licenses.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>'
-      :'<b>Лицензия в карточке явно не указана.</b> Проверьте источник датасета по ссылке в карточке или на странице голоса.';
+      ?`<b>${t('Указанная лицензия:')}</b><ul>`+r.licenses.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>'
+      :t('lic_none');
   }else{
-    $('#licCard').textContent='Карточку загрузить не удалось'+(r.error?': '+r.error:'')+'.';
-    $('#licSum').innerHTML='<b>Не удалось получить лицензию.</b> Откройте страницу голоса на HuggingFace и прочитайте файл MODEL_CARD перед использованием.';
+    $('#licCard').textContent=t('Карточку загрузить не удалось')+(r.error?': '+r.error:'')+'.';
+    $('#licSum').innerHTML=t('lic_fail');
   }
 }
 $('#licAgree').onchange=e=>$('#licGo').disabled=!e.target.checked;
@@ -840,8 +829,8 @@ ctx.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
   if(a==='copy'||a==='cut'){const ok=await api.clipboard_set(selText);
     if(!ok){el.setSelectionRange(ctxSel[0],ctxSel[1]);document.execCommand('copy')}
     if(a==='cut'){el.focus();el.setSelectionRange(ctxSel[0],ctxSel[1]);document.execCommand('delete')}}
-  else if(a==='paste'){const t=await readClipboard();if(t==null)return toast('Буфер обмена недоступен — используйте Ctrl+V','err');
-    el.focus();el.setSelectionRange(ctxSel[0],ctxSel[1]);await insertInto(el,t)}
+  else if(a==='paste'){const txt=await readClipboard();if(txt==null)return toast(t('Буфер обмена недоступен — используйте Ctrl+V'),'err');
+    el.focus();el.setSelectionRange(ctxSel[0],ctxSel[1]);await insertInto(el,txt)}
   else if(a==='delete')document.execCommand('delete');
   else if(a==='all')el.select();
   else if(a==='undo')document.execCommand('undo');
@@ -853,23 +842,43 @@ ctx.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
     renderList();saveSession()}
 });
 
+/* ---------- язык интерфейса */
+let ST={},catSource=null;
+function updCatSrc(){const r=catSource;if(!r)return;
+  $('#catSrc').textContent=t('{n} голосов · источник: {src}',{n:catalog.length,src:t(r.source)})+(r.net_error&&r.source!=='интернет'?t(' (нет сети)'):'')}
+function applyLang(){
+  trDom(document.body);
+  $('#abVer').textContent=t('Версия {v} · оболочка для Piper TTS',{v:ST.app_version||''});
+  $('#pstat').textContent=S.piper_ok?'Piper '+(ST.piper_version||''):t('Piper не найден');
+  if(!S.piper_ok)$('#warnPiper').innerHTML=t('piper_missing')+'<br><span class="muted tiny">'+esc(ST.piper_error||'')+'</span>';
+  setStat(statFn);
+  applySliders();updateGo();renderList();updCatSrc();
+  const vl=$('#vLang');if(vl.options.length&&!vl.options[0].value)vl.options[0].textContent=t('Все языки');
+  if(catalog.length)renderVoices();else if(!$('#vgrid .vcard'))$('#vgrid').innerHTML=`<div class="empty"><span class="spin"></span> ${t('Загружаю каталог…')}</div>`;
+  if($('#ovImport').classList.contains('on'))updImpCount();
+  api&&api.set_lang&&api.set_lang(LANG);
+}
+$('#uiLang').onchange=e=>{LANG=e.target.value;S.ui_lang=LANG;api.set_settings({ui_lang:LANG});applyLang()};
+
 /* ---------- start */
 async function init(){
   api=window.pywebview.api;
   const st=await api.get_state();
   S=Object.assign({},st.settings,{piper_ok:st.piper_ok});installed=st.installed;
   $('#ver').textContent='v'+st.app_version;
-  $('#abVer').textContent='Версия '+st.app_version+' · оболочка для Piper TTS';$('#abAuthor').textContent=st.app_author;$('#abLic').textContent=st.app_license;
+  ST=st;$('#abAuthor').textContent=st.app_author;$('#abLic').textContent=st.app_license;
   $('#pdot').className='dot '+(st.piper_ok?'ok':'bad');
-  $('#pstat').textContent=st.piper_ok?'Piper '+st.piper_version:'Piper не найден';
-  if(!st.piper_ok){$('#warnPiper').style.display='block';
-    $('#warnPiper').innerHTML='<b>Piper не загрузился.</b> Установите: <code>pip install piper-tts</code> в тот же Python, которым запускаете программу.<br><span class="muted tiny">'+esc(st.piper_error)+'</span>'}
+  if(!st.piper_ok)$('#warnPiper').style.display='block';
+  const first=!S.ui_lang;LANG=S.ui_lang||detectLang();
+  if(first){S.ui_lang=LANG;const lf=LANG_VOICE[LANG][0];S.lang_filter=lf;api.set_settings({ui_lang:LANG,lang_filter:lf})}
+  $('#uiLang').innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${c.toUpperCase()} · ${n}</option>`).join('');
+  $('#uiLang').value=LANG;applyLang();
   $('#outDir').value=S.output_dir;$('#voicesDir').value=S.voices_dir;
   $('#cNum').checked=S.numbering;$('#cLatin').checked=S.latin;$('#cMerge').checked=S.merge;
   $('#fPause').style.display=S.merge?'block':'none';
   applySliders();$('#fxEffect').value=S.fx_effect||'none';$('#fxPreset').value=S.fx_preset||'';fxVis();fillVoiceSelect();
   phrases=(S.phrases||[]).map(p=>newPhrase(p.text,p.name));renderList();
-  if(!installed.length){$('nav button[data-page=voices]').click();toast('Скачайте хотя бы один голос, например ru_RU-irina-medium')}
+  if(!installed.length){$('nav button[data-page=voices]').click();toast(t('Скачайте хотя бы один голос, например {v}',{v:LANG_VOICE[LANG][1]}))}
   if(!S.about_seen)openAbout();
 }
 window.addEventListener('pywebviewready',init);
